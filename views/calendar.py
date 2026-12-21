@@ -4,15 +4,15 @@ from datetime import date
 
 import streamlit as st
 
-from letterlens import deadlines, storage, ui
+from letterlens import design, deadlines, storage, ui
 from letterlens.ui import e, t
 
 letters = storage.list_letters(ui.space())
 items = ui.letter_deadlines(letters)
 today = date.today()
 
-st.markdown(f'<h1>{e(t("c_title"))}</h1>', unsafe_allow_html=True)
-st.caption(t("c_only_confirmed"))
+design.heading(t("c_title"), t("c_only_confirmed"), "notice")
+
 
 offset = st.session_state.setdefault("cal_offset", 0)
 year, month = divmod(today.year * 12 + today.month - 1 + offset, 12)

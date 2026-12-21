@@ -101,8 +101,18 @@ def _letter(row) -> dict:
 
 def list_letters(space: str) -> list[dict]:
     with db() as con:
-        rows = con.execute("SELECT * FROM letters WHERE space=? ORDER BY created DESC", (space,)).fetchall()
+        rows = con.execute("SELECT * FROM letters WHERE space=? ORDER BY created DESC, rowid DESC", (space,)).fetchall()
     return [_letter(r) for r in rows]
+
+
+def navigation_letter(space: str, selected: str | None) -> str | None:
+    """Use the selected letter if it belongs here, otherwise the newest one."""
+    with db() as con:
+        row = con.execute(
+            "SELECT id FROM letters WHERE space=? ORDER BY (id=?) DESC, created DESC, rowid DESC LIMIT 1",
+            (space, selected),
+        ).fetchone()
+    return row["id"] if row else None
 
 
 def get_letter(space: str, letter_id: str) -> dict | None:

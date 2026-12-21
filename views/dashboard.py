@@ -1,80 +1,103 @@
-"""B. Dashboard: recent letters, deadlines, things to do, family activity."""
-
+"""Home dashboard and entry points for reading a letter."""
 from datetime import date
+from urllib.parse import quote
 
 import streamlit as st
 
-from letterlens import storage, ui
-from letterlens.ui import e, t
+from letterlens import design, storage, ui
+from letterlens.ui import e, md, t
+from words import COPY
 
+state = st.session_state
 letters = storage.list_letters(ui.space())
 deadlines = [d for d in ui.letter_deadlines(letters) if not d["done"]]
-pending = [(L, i, s) for L in letters for i, s in enumerate(L["result"]["steps"]) if i not in L["done"]]
-shares = storage.list_shares(ui.space())
-shared_letters = {s["letter"] for s in shares if "deadlines" in s["fields"]}
+pending = [(letter, i, step) for letter in letters
+           for i, step in enumerate(letter["result"]["steps"]) if i not in letter["done"]]
+shared = {share["letter"] for share in storage.list_shares(ui.space()) if "deadlines" in share["fields"]}
+labels = {key: values[state.lang] for key, values in COPY.items()}
+greeting = labels["hello"].format(name=state.display_name) if state.display_name else t("d_hello")
 
-st.markdown(f'<h1 style="margin-bottom:0">{e(t("d_hello"))}</h1><p class="ll-muted">{e(t("d_sub"))}</p>',
-            unsafe_allow_html=True)
 
-# Deadline alert: soon or overdue, with an optional "tell family" message.
-soon = [d for d in deadlines if (date.fromisoformat(d["date"]) - date.today()).days <= ui.settings()["remind_days"]]
-for d in soon[:2]:
-    label, _ = ui.due_label(d["date"])
-    with st.container(border=True, key=f"card_alert_{d['letter']['id']}_{d['index']}"):
-        st.markdown(f"⏰ **{d['title']}** — {label} ({ui.fmt_date(d['date'])})")
-        if ui.settings()["family_alerts"] and d["letter"]["id"] in shared_letters:
-            from urllib.parse import quote
-            msg = t("tell_family_msg", title=d["title"], date=ui.fmt_date(d["date"]))
-            st.link_button("💬 " + t("tell_family"), "https://wa.me/?text=" + quote(msg))
+def heading(icon, key):
+    st.markdown(f"### :material/{icon}: {t(key)}")
 
-top_l, top_r = st.columns([1, 1])
-with top_l, ui.card("upload_cta"):
-    st.markdown(f'<div class="ll-big">📷 {e(t("d_upload_t"))}</div><p class="ll-muted">{e(t("d_upload_b"))}</p>',
-                unsafe_allow_html=True)
-    if st.button(t("w_start"), type="primary", key="dash_upload"):
-        ui.go("upload")
-with top_r, ui.card("deadlines", t("d_deadlines")):
+
+design.heading(greeting, t("d_sub"), "hello")
+
+left, right = st.columns([1.15, 1], gap="medium")
+with left, st.container(key="dashboard_actions"):
+    st.subheader(t("d_upload_t"), anchor=False)
+    if st.button(labels["camera"], icon=":material/photo_camera:", key="camera",
+                 type="primary", width="stretch"):
+        ui.go("upload", source="camera")
+    if st.button(labels["gallery"], icon=":material/image:", key="gallery", width="stretch"):
+        ui.go("upload", source="gallery")
+    if st.button(labels["demo"], icon=":material/description:", key="demo",
+                 type="tertiary", width="stretch"):
+        ui.go("upload", sample="payment")
+
+with right, ui.card("deadlines"):
+    heading("event", "d_deadlines")
     if not deadlines:
-        st.markdown(t("d_no_deadlines"))
+        st.write(t("d_no_deadlines"))
     for d in deadlines[:4]:
         label, cls = ui.due_label(d["date"])
-        st.markdown(f"**{d['title']}**")
-        ui.chips((f"📅 {ui.fmt_date(d['date'])}", ""), (label, cls))
+        st.markdown(f"**{md(d['title'])}**")
+        ui.chips((ui.fmt_date(d["date"]), ""), (label, cls),
+                 (t("sample_tag"), "muted") if d["letter"]["result"]["source"] == "sample" else ("", ""))
+        soon = (date.fromisoformat(d["date"]) - date.today()).days <= ui.settings()["remind_days"]
+        if soon and d["letter"]["result"]["source"] != "sample" and ui.settings()["family_alerts"] and d["letter"]["id"] in shared:
+            msg = t("tell_family_msg", title=d["title"], date=ui.fmt_date(d["date"]))
+            st.link_button(t("tell_family"), "https://wa.me/?text=" + quote(msg))
+    if deadlines and st.button(t("nav_calendar"), icon=":material/arrow_forward:", key="dash_calendar"):
+        ui.go("calendar")
 
-left, right = st.columns([3, 2])
-with left:
-    ui.section(t("d_recent"))
-    if not letters:
-        with ui.card("empty"):
-            st.markdown(t("d_none"))
-    for L in letters[:6]:
-        r = L["result"]
-        done, total = ui.progress(L)
-        with ui.card(f"letter_{L['id']}"):
-            st.markdown(f'<div class="ll-eyebrow">{e(ui.category(r["category"]))} · {e(r["sender"]["name"])}</div>'
-                        f'<div style="font-weight:800;font-size:1.1em">{e(r["title"])}</div>', unsafe_allow_html=True)
-            scam = r["scam"]["level"]
-            ui.chips((t("steps_done", done=done, total=total), "ok" if total and done == total else ""),
-                     ("🛡️ " + t(f"scam_{scam}"), {"low": "ok", "caution": "warn", "high": "due"}[scam]),
-                     (t("sample_tag"), "muted") if r["source"] == "sample" else ("", ""))
-            if total:
-                st.progress(done / total)
-            if st.button(t("d_open"), key=f"open_{L['id']}"):
-                ui.go("analysis", letter=L["id"])
 with right:
-    ui.section(t("d_pending"))
     with ui.card("pending"):
+        heading("checklist", "d_pending")
         if not pending:
-            st.markdown(t("d_no_pending"))
-        for L, i, s in pending[:6]:
-            st.markdown(f"⬜ {s['title']}")
-        if pending and st.button(t("a_plan_btn"), key="dash_plan"):
-            ui.go("plan", letter=pending[0][0]["id"])
-    ui.section(t("d_family"))
+            st.write(t("d_no_pending"))
+        previous = None
+        for letter, i, step in pending[:6]:
+            if previous != letter["id"]:
+                previous = letter["id"]
+                prefix = t("sample_tag") + " · " if letter["result"]["source"] == "sample" else ""
+                st.caption(md(prefix + letter["result"]["sender"]["name"]))
+            if st.button(md(step["title"]), key=f"task_{letter['id']}_{i}",
+                         icon=":material/arrow_forward:", width="stretch"):
+                ui.go("plan", letter=letter["id"])
+
+with left, ui.card("recent"):
+    heading("mail", "d_recent")
+    if not letters:
+        st.write(t("d_none"))
+    for index, letter in enumerate(letters[:6]):
+        if index:
+            st.divider()
+        result = letter["result"]
+        done, total = ui.progress(letter)
+        st.html(f'<div class="ll-eyebrow">{e(ui.category(result["category"]))} · '
+                f'{e(result["sender"]["name"])}</div><strong>{e(result["title"])}</strong>')
+        risk = result["scam"]["level"]
+        ui.chips((t("steps_done", done=done, total=total), "ok" if total and done == total else ""),
+                 (t(f"scam_{risk}"), {"low": "ok", "caution": "warn", "high": "due"}[risk]),
+                 (t("sample_tag"), "muted") if result["source"] == "sample" else ("", ""))
+        if total:
+            st.progress(done / total)
+        if st.button(t("d_open"), key=f"open_{letter['id']}"):
+            ui.go("analysis", letter=letter["id"])
+
+with right:
     with ui.card("family_activity"):
-        acts = storage.list_activity(ui.space(), 5)
-        if not acts:
-            st.markdown(t("d_no_family"))
-        for a in acts:
-            key = "f_reviewed" if a["kind"] == "reviewed" else "f_note"
-            st.markdown(f"👨‍👩‍👧 {t(key, name=a['member_name'] or '?')}" + (f": “{a['text']}”" if a["text"] else ""))
+        heading("group", "d_family")
+        activity = storage.list_activity(ui.space(), 5)
+        if not activity:
+            st.write(t("d_no_family"))
+        for item in activity:
+            key = "f_reviewed" if item["kind"] == "reviewed" else "f_note"
+            text = t(key, name=item["member_name"] or "?")
+            if item["text"]:
+                text += f' “{item["text"]}”'
+            st.markdown(md(text))
+
+st.html(f'<div class="privacy">{e(labels["privacy"])}</div>')

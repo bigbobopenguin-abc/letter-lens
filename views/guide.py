@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from letterlens import ui
+from letterlens import design, ui
 from letterlens.guides import GUIDES
 from letterlens.ui import e, t
 
@@ -45,8 +45,7 @@ for d in r["details"]:
 for c in r["contacts"]:
     values.setdefault(c["kind"], c["value"])
 
-st.markdown(f'<div class="ll-eyebrow">{e(t("g_title"))} · {e(action["title"])}</div>'
-            f'<h1 style="margin:.1em 0 .2em">{guide["icon"]} {e(guide["title"][lang])}</h1>', unsafe_allow_html=True)
+design.heading(guide["title"][lang], action["title"], "focus")
 st.progress((pos + 1) / len(steps), text=t("g_step", n=pos + 1, total=len(steps)))
 
 phone, words = st.columns([2, 3], vertical_alignment="center")

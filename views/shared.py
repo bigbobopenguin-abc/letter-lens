@@ -2,12 +2,11 @@
 
 import streamlit as st
 
-from letterlens import deadlines, family, storage, ui
+from letterlens import design, deadlines, family, storage, ui
 from letterlens.ui import e, md, t
 
 token = st.query_params.get("share", "")
 shared = storage.open_share(token)
-st.markdown('<div class="ll-brand"><div class="ll-logo">🔍</div>Letter Lens</div>', unsafe_allow_html=True)
 if not shared:
     st.error(t("sv_invalid"))
     st.stop()
@@ -22,11 +21,10 @@ if pick != ui.lang():
     st.rerun()
 
 view = family.shared_view(shared["letter"], shared["share"]["fields"])
-st.markdown(f'<h1 style="margin-bottom:0">{e(t("sv_title"))}</h1><p class="ll-muted">{e(t("sv_sub"))}</p>',
-            unsafe_allow_html=True)
+design.heading(t("sv_title"), t("sv_sub"), "hello")
 st.markdown(f'<div class="ll-chips"><span class="ll-chip ok">🔒 {e(t("f_never"))}</span></div>', unsafe_allow_html=True)
 if view["source"] == "sample":
-    st.markdown(f'<div class="ll-demo">🧪 {e(t("demo_sample_note"))}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="ll-demo">{e(t("demo_sample_note"))}</div>', unsafe_allow_html=True)
 
 with ui.card("sv_letter", t("a_from")):
     st.markdown(f'<div class="ll-big">{e(view["sender"])}</div>', unsafe_allow_html=True)

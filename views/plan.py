@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from letterlens import deadlines, storage, ui
+from letterlens import design, deadlines, storage, ui
 from letterlens.guides import GUIDES
 from letterlens.ui import e, md, t
 
@@ -11,7 +11,6 @@ if not L:
     st.info(t("no_letter"))
     st.stop()
 r = L["result"]
-ui.demo_banner(r)
 
 
 def toggle(index: int) -> None:
@@ -21,8 +20,8 @@ def toggle(index: int) -> None:
 
 
 done, total = ui.progress(L)
-st.markdown(f'<h1 style="margin-bottom:0">{e(t("p_title"))}</h1><p class="ll-muted">{e(r["title"])} · {e(r["sender"]["name"])}</p>',
-            unsafe_allow_html=True)
+design.heading(t("p_title"), r["title"] + " · " + r["sender"]["name"], "focus")
+ui.demo_banner(r)
 with ui.card("progress"):
     st.markdown(f'<div class="ll-big">{e(t("p_progress", done=done, total=total))}</div>', unsafe_allow_html=True)
     st.progress(done / total if total else 1.0)
