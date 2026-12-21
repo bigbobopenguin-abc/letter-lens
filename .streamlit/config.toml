@@ -1,0 +1,12 @@
+# Warm cream look. "light" keeps it cream even when the phone is in dark mode.
+[theme]
+base = "light"
+primaryColor = "#6D5BD0"
+backgroundColor = "#FBF6EC"
+secondaryBackgroundColor = "#F3EBDD"
+textColor = "#2E2923"
+borderColor = "#E6DCCB"
+showWidgetBorder = true
+baseRadius = "large"
+font = "Nunito Sans:https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap"
+headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap"

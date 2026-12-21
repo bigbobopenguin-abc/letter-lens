@@ -3,6 +3,7 @@
 Run with:  streamlit run app.py
 """
 
+import html
 import json
 from pathlib import Path
 from urllib.parse import quote
@@ -37,6 +38,7 @@ UI = {
         "unclear": "Could not read clearly",
         "listen": "Read aloud",
         "stop": "Stop",
+        "next": "Do next",
         "novoice": "This phone has no English voice installed, so it cannot read aloud. Please read the text above.",
         "share": "Send to my family on WhatsApp",
         "proof": "Show where this came from in the letter",
@@ -68,6 +70,7 @@ UI = {
         "unclear": "看不清楚的部分",
         "listen": "朗读",
         "stop": "停止",
+        "next": "下一步",
         "novoice": "这部手机没有安装中文语音，所以无法朗读。请阅读上面的文字。",
         "share": "用 WhatsApp 发给家人",
         "proof": "显示信上的原文",
@@ -99,6 +102,7 @@ UI = {
         "unclear": "Tidak dapat dibaca dengan jelas",
         "listen": "Bacakan",
         "stop": "Berhenti",
+        "next": "Langkah seterusnya",
         "novoice": "Telefon ini tiada suara Bahasa Melayu, jadi ia tidak boleh membaca dengan kuat. Sila baca teks di atas.",
         "share": "Hantar kepada keluarga melalui WhatsApp",
         "proof": "Tunjukkan ayat asal dalam surat",
@@ -130,6 +134,7 @@ UI = {
         "unclear": "தெளிவாகப் படிக்க முடியவில்லை",
         "listen": "சத்தமாகப் படி",
         "stop": "நிறுத்து",
+        "next": "அடுத்து செய்ய",
         "novoice": "இந்த கைபேசியில் தமிழ் குரல் இல்லை, அதனால் சத்தமாகப் படிக்க முடியாது. மேலே உள்ள உரையைப் படிக்கவும்.",
         "share": "WhatsApp மூலம் குடும்பத்தினருக்கு அனுப்பவும்",
         "proof": "கடிதத்தில் உள்ள மூல வரிகளைக் காட்டு",
@@ -141,9 +146,69 @@ UI = {
         "lang": "மொழி",
     },
 }
-RISK_BOX = {"low": st.success, "medium": st.warning, "high": st.error}
+RISK_ICON = {"low": "✅", "medium": "⚠️", "high": "🚨"}
 
 st.set_page_config(page_title="Letter Lens", page_icon="🔍", layout="centered")
+
+CSS = """
+<style>
+.block-container {padding-top: 1.6rem; max-width: 720px;}
+header[data-testid="stHeader"] {background: transparent;}
+
+/* header */
+.ll-hero {display:flex; gap:16px; align-items:center; padding:22px; margin-bottom:6px;
+  background:linear-gradient(135deg,#FFFDF8 0%,#F6EEDF 100%); border:1px solid #E6DCCB;
+  border-radius:22px; box-shadow:0 6px 20px rgba(84,64,30,.07);}
+.ll-mark {flex:none; width:56px; height:56px; border-radius:16px; display:grid; place-items:center;
+  font-size:28px; background:#6D5BD0; box-shadow:0 6px 14px rgba(109,91,208,.35);}
+.ll-title {font-family:Fraunces, Georgia, serif; font-weight:600; font-size:2.1rem; line-height:1.1;
+  margin:0 !important; padding:0; color:#2E2923; letter-spacing:-.01em;}
+.ll-tag {margin:4px 0 0 !important; color:#6F6556; font-size:1.05rem;}
+
+/* small labels like "DO NEXT · 1" */
+.ll-eyebrow {font-size:.74rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+  color:#8A7E6C; margin-bottom:2px;}
+.ll-section {font-size:.8rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+  color:#8A7E6C; margin:18px 0 -4px 4px;}
+.ll-name {font-family:Fraunces, Georgia, serif; font-size:1.45rem; font-weight:600; line-height:1.25;}
+.ll-chips {display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 2px;}
+.ll-chip {display:inline-block; padding:4px 12px; border-radius:999px; font-weight:700; font-size:.95em;
+  background:#F3EBDD; color:#4A4136; border:1px solid #E6DCCB;}
+.ll-chip.due {background:#FCE9E4; color:#9A3B26; border-color:#F2CBBF;}
+
+/* cards */
+div[class*="st-key-card_"] {background:#FFFDF8; border:1px solid #E6DCCB !important;
+  border-radius:20px !important; box-shadow:0 4px 16px rgba(84,64,30,.06); padding:18px 20px !important;}
+div.st-key-card_act_1 {border-left:6px solid #6D5BD0 !important;}
+div.st-key-card_scam_low {background:#EEF5EA; border-color:#CFE3C5 !important;}
+div.st-key-card_scam_medium {background:#FFF4DE; border-color:#F0DBA8 !important;}
+div.st-key-card_scam_high {background:#FDE8E4; border-color:#F2C2B7 !important;}
+
+/* language pills */
+div[data-testid="stRadioGroup"] {gap:8px; flex-wrap:wrap;}
+label[data-testid="stRadioOption"] {margin:0 !important; padding:7px 18px; border-radius:999px;
+  background:#FFFDF8; border:1px solid #E6DCCB; cursor:pointer;}
+label[data-testid="stRadioOption"] > div > div:first-child {display:none;}
+label[data-testid="stRadioOption"] > div > div[data-testid="stMarkdownContainer"] {padding:0 !important; margin:0 !important;}
+label[data-testid="stRadioOption"][data-selected="true"] {background:#6D5BD0; border-color:#6D5BD0;
+  box-shadow:0 4px 10px rgba(109,91,208,.25);}
+label[data-testid="stRadioOption"][data-selected="true"] p {color:#fff; font-weight:700;}
+div[data-testid="stRadio"] > label[data-testid="stWidgetLabel"] p {font-size:.8rem; font-weight:800;
+  letter-spacing:.1em; text-transform:uppercase; color:#8A7E6C;}
+
+/* photo box */
+div[data-testid="stExpander"] details {background:#FFFDF8; border-radius:20px; border-color:#E6DCCB;
+  box-shadow:0 4px 16px rgba(84,64,30,.06);}
+div[data-testid="stExpander"] summary p {font-weight:700;}
+
+/* buttons */
+.stButton button, .stDownloadButton button, .stLinkButton a {border-radius:999px; font-weight:700; padding:8px 20px;}
+.stButton button[kind="primary"] {box-shadow:0 6px 14px rgba(109,91,208,.3);}
+</style>
+"""
+st.markdown(CSS, unsafe_allow_html=True)
+
+hero = st.container()  # filled in below, once we know the language
 
 # ---------------------------------------------------------------- settings
 language = st.radio(
@@ -153,14 +218,35 @@ t = UI[language]
 big = st.toggle(t["big"], value=True)
 if big:
     st.markdown(
-        "<style>html, body, [class*='st-'] {font-size: 1.25rem;} "
-        "h1 {font-size: 2.4rem !important;} h2, h3 {font-size: 1.7rem !important;} "
-        "button p {font-size: 1.25rem !important;}</style>",
+        "<style>html, body, [class*='st-'] {font-size: 1.2rem;} .ll-title {font-size:2.4rem;} "
+        ".ll-name {font-size:1.6rem;} button p {font-size: 1.2rem !important;}</style>",
         unsafe_allow_html=True,
     )
 
-st.title("🔍 Letter Lens")
-st.write(t["tagline"])
+hero.markdown(
+    f'<div class="ll-hero"><div class="ll-mark">🔍</div><div>'
+    f'<p class="ll-title">Letter Lens</p><p class="ll-tag">{html.escape(t["tagline"])}</p></div></div>',
+    unsafe_allow_html=True,
+)
+
+
+def section(label: str) -> None:
+    """A small uppercase heading between cards. Only our own screen text goes here."""
+    st.markdown(f'<div class="ll-section">{html.escape(label)}</div>', unsafe_allow_html=True)
+
+
+def card(name: str, eyebrow: str = ""):
+    """A rounded cream card. The key gives it a CSS class we can style."""
+    box = st.container(border=True, key=f"card_{name}")
+    if eyebrow:
+        box.markdown(f'<div class="ll-eyebrow">{html.escape(eyebrow)}</div>', unsafe_allow_html=True)
+    return box
+
+
+def chips(*items: tuple[str, str]) -> str:
+    """Little rounded labels. The text comes from the letter, so it is escaped."""
+    inner = "".join(f'<span class="ll-chip {cls}">{html.escape(text)}</span>' for text, cls in items if text)
+    return f'<div class="ll-chips">{inner}</div>' if inner else ""
 
 
 def _js_string(value) -> str:
@@ -169,9 +255,11 @@ def _js_string(value) -> str:
 
 
 SPEECH_JS = r"""
-<button id="b" style="font-size:20px;padding:10px 18px;border-radius:10px;
-border:1px solid #999;background:#fff;cursor:pointer">🔊 <span id="l"></span></button>
-<p id="m" style="font-family:sans-serif;font-size:16px;color:#a00;margin:6px 0 0"></p>
+<button id="b" style="font:700 19px system-ui,-apple-system,'Segoe UI',sans-serif;padding:11px 22px;
+border-radius:999px;border:0;background:#6D5BD0;color:#fff;cursor:pointer;
+box-shadow:0 6px 14px rgba(109,91,208,.3)">🔊 <span id="l"></span></button>
+<p id="m" style="font-family:system-ui,sans-serif;font-size:16px;color:#9A3B26;margin:8px 0 0"></p>
+<style>body{margin:0;padding:4px 2px;background:transparent}</style>
 <script>
 const text = __TEXT__, langs = __LANGS__, words = __WORDS__;
 const btn = document.getElementById('b'), lbl = document.getElementById('l'), msg = document.getElementById('m');
@@ -251,7 +339,7 @@ def read_aloud(text: str, words: dict, language: str) -> None:
         .replace("__LANGS__", _js_string(SPEECH_VOICES[language]))
         .replace("__WORDS__", _js_string({k: words[k] for k in ("listen", "stop", "novoice")}))
     )
-    st.iframe(html, height=130)
+    st.iframe(html, height=76)
 
 
 # Results go in this box near the top, so nobody has to scroll past the camera to find them.
@@ -290,57 +378,63 @@ if r:
         if st.session_state.get("result_language") != language:
             st.info("↻ " + t["go"])  # language changed: ask them to explain again
 
-        st.divider()
-        st.subheader(f"{t['from']}: {r['from_who']}")
-        st.caption(r["what_it_is"])
+        # ---- who sent it
+        with card("from", t["from"]):
+            st.markdown(f'<div class="ll-name">{html.escape(r["from_who"])}</div>', unsafe_allow_html=True)
+            st.caption(r["what_it_is"])
 
+        # ---- scam check
         risk = r["scam_check"]["risk"]
-        RISK_BOX[risk](f"**{t['scam']}** {t['risk'][risk]}")
-        if risk != "low":
-            for sign in r["scam_check"]["warning_signs"]:
-                st.markdown(f"- {sign}")
-            if r["odd_links"]:
-                st.markdown(t["odd_links"] + " " + ", ".join(f"`{h}`" for h in r["odd_links"]))
-            st.markdown(f"**{r['scam_check']['advice']}**")
+        with card(f"scam_{risk}", t["scam"]):
+            st.markdown(f"{RISK_ICON[risk]} **{t['risk'][risk]}**")
+            if risk != "low":
+                for sign in r["scam_check"]["warning_signs"]:
+                    st.markdown(f"- {sign}")
+                if r["odd_links"]:
+                    st.markdown(t["odd_links"] + " " + ", ".join(f"`{h}`" for h in r["odd_links"]))
+                st.markdown(f"**{r['scam_check']['advice']}**")
 
-        st.markdown(f"### {t['meaning']}")
-        st.write(r["simple_explanation"])
+        # ---- what it means
+        with card("meaning", t["meaning"]):
+            st.write(r["simple_explanation"])
 
-        st.markdown(f"### {t['todo']}")
+        # ---- what to do, one card each, like a to-do list
+        section(t["todo"])
         if not r["actions"]:
-            st.success(t["nothing"])
+            with card("act_none"):
+                st.markdown(f"✅ {t['nothing']}")
         for i, a in enumerate(r["actions"], 1):
-            line = f"**{i}. {a['what_to_do']}**"
-            if a["amount"]:
-                line += f"  \n💲 {a['amount']}"
-            if a["deadline_words"]:
-                line += f"  \n📅 {t['by']}: **{a['deadline_words']}**"
-            st.markdown(line)
-            if a["deadline_date"]:
-                st.download_button(
-                    f"🗓️ {t['remind']}",
-                    lens.make_ics(a["what_to_do"], a["deadline_date"]),
-                    file_name=f"reminder-{i}.ics",
-                    mime="text/calendar",
-                    key=f"ics{i}",
-                )
+            with card(f"act_{i}", f"{t['next']} · {i}"):
+                st.markdown(f"**{a['what_to_do']}**")
+                due = f"📅 {t['by']} {a['deadline_words']}" if a["deadline_words"] else ""
+                st.markdown(chips((f"💲 {a['amount']}" if a["amount"] else "", ""), (due, "due")),
+                            unsafe_allow_html=True)
+                if a["deadline_date"]:
+                    st.download_button(
+                        f"🗓️ {t['remind']}",
+                        lens.make_ics(a["what_to_do"], a["deadline_date"]),
+                        file_name=f"reminder-{i}.ics",
+                        mime="text/calendar",
+                        key=f"ics{i}",
+                    )
 
         if r["phone_help"]:
-            st.markdown(f"### 📱 {t['phone']}")
-            for h in r["phone_help"]:
-                with st.expander(h["task"]):
-                    for n, step in enumerate(h["steps"], 1):
-                        st.markdown(f"{n}. {step}")
+            section(f"📱 {t['phone']}")
+            with card("phone"):
+                for h in r["phone_help"]:
+                    with st.expander(h["task"]):
+                        for n, step in enumerate(h["steps"], 1):
+                            st.markdown(f"{n}. {step}")
 
         if r["key_facts"]:
-            st.markdown(f"### {t['facts']}")
-            for f in r["key_facts"]:
-                st.markdown(f"- **{f['label']}:** {f['value']}")
+            with card("facts", t["facts"]):
+                for f in r["key_facts"]:
+                    st.markdown(f"**{f['label']}:** {f['value']}")
 
         if r["contacts"]:
-            st.markdown(f"### ☎️ {t['contacts']}")
-            for c in r["contacts"]:
-                st.markdown(f"- {c['value']}")
+            with card("contacts", f"☎️ {t['contacts']}"):
+                for c in r["contacts"]:
+                    st.markdown(f"{c['value']}")
 
         if r["unclear_parts"]:
             st.warning(f"**{t['unclear']}:** " + "; ".join(r["unclear_parts"]))
@@ -350,11 +444,11 @@ if r:
             [r["from_who"] + ".", r["simple_explanation"]]
             + [f"{a['what_to_do']}. {a['deadline_words']}" for a in r["actions"]]
         )
-        read_aloud(spoken, t, language)
-
-        share_lines = [f"🔍 Letter Lens: {r['from_who']}", r["simple_explanation"], ""]
-        share_lines += [f"- {a['what_to_do']} ({a['deadline_words']})".replace(" ()", "") for a in r["actions"]]
-        st.link_button(f"💬 {t['share']}", "https://wa.me/?text=" + quote("\n".join(share_lines)))
+        with card("tools"):
+            read_aloud(spoken, t, language)
+            share_lines = [f"🔍 Letter Lens: {r['from_who']}", r["simple_explanation"], ""]
+            share_lines += [f"- {a['what_to_do']} ({a['deadline_words']})".replace(" ()", "") for a in r["actions"]]
+            st.link_button(f"💬 {t['share']}", "https://wa.me/?text=" + quote("\n".join(share_lines)))
 
         # ---- receipts
         with st.expander(t["proof"]):
