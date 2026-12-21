@@ -180,7 +180,7 @@ label[data-testid="stRadioOption"][data-selected="true"] p { color:#fff !importa
 .stButton button, .stDownloadButton button, .stLinkButton a, .stFormSubmitButton button { border-radius:999px; font-weight:700; padding:8px 20px; min-height:48px; }
 .stButton button[kind="primary"], .stFormSubmitButton button[kind="primaryFormSubmit"] { box-shadow:0 6px 14px rgba(30,90,69,.25); }
 div[data-testid="stExpander"] details { background:var(--card); border-radius:16px; border-color:var(--line); }
-div[data-testid="stProgress"] > div > div { height:12px; border-radius:999px; }
+div[data-testid="stProgress"] [role="progressbar"] > div { height:12px; border-radius:999px; }
 
 /* phone mock-up */
 .ll-phone { width:250px; height:500px; margin:6px auto; border-radius:38px; background:#1F2421; padding:12px; box-shadow:0 18px 40px rgba(31,36,33,.25); position:relative; }
@@ -407,9 +407,7 @@ def read_aloud(text: str, voice_lang: str | None = None) -> None:
 def phone_screen(spec: dict, values: dict) -> str:
     """An illustrative phone screen. values: things from the letter (escaped here)."""
     kind = spec["kind"]
-    bar = {"home": "Home", "list": "Pay", "form": "Details", "confirm": "Confirm", "qr": "Scan",
-           "call": "Phone", "browser": "Browser", "singpass": "Log in", "warning": "Check", "letter": "Your letter",
-           "done": "Done"}[kind]
+    bar = t("ph_" + kind)
     if kind == "home":
         apps = "".join(
             f'<div class="ll-app{" tapped" if i == 4 else ""}"><i{" class=ll-tap" if i == 4 else ""}></i>'
@@ -423,18 +421,18 @@ def phone_screen(spec: dict, values: dict) -> str:
         for f in spec["fields"]:
             label = {"reference": t("g_field_ref"), "amount": t("g_field_amount")}[f]
             fields.append(f'<div class="ll-field"><small>{e(label)}</small>{placeholders_html(values.get(f) or "…")}</div>')
-        body = "".join(fields) + '<div class="ll-btn ll-tap">Next</div>'
+        body = "".join(fields) + f'<div class="ll-btn ll-tap">{e(t("ph_next"))}</div>'
     elif kind == "qr":
         body = '<div class="ll-qr"></div>'
     elif kind == "call":
         keys = "".join(f"<span>{k}</span>" for k in "123456789*0#")
         body = f'<div class="ll-dial">{e(values.get("phone") or "")}</div><div class="ll-keys">{keys}</div><div class="ll-call ll-tap">📞</div>'
     elif kind == "browser":
-        body = f'<div class="ll-field ll-tap"><small>Address</small>{e(values.get("website") or "….gov.sg")}</div>' + \
+        body = f'<div class="ll-field ll-tap"><small>{e(t("ph_address"))}</small>{e(values.get("website") or "….gov.sg")}</div>' + \
                '<div class="ll-row">&nbsp;</div><div class="ll-row">&nbsp;</div>'
     elif kind == "singpass":
         body = ('<div class="ll-row" style="text-align:center">Singpass</div>'
-                f'<div class="ll-warnscreen">⚠️ {e(t("g_singpass_warn"))}</div><div class="ll-btn ll-tap">Approve</div>')
+                f'<div class="ll-warnscreen">⚠️ {e(t("g_singpass_warn"))}</div><div class="ll-btn ll-tap">' + e(t("ph_approve")) + '</div>')
     elif kind == "warning":
         body = (f'<div class="ll-warnscreen">⚠️ {e(t("g_warning"))}<br><br>'
                 f'{placeholders_html(values.get("amount") or "")}</div>')

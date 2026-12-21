@@ -46,7 +46,7 @@ for c in r["contacts"]:
     values.setdefault(c["kind"], c["value"])
 
 design.heading(guide["title"][lang], action["title"], "focus")
-st.progress((pos + 1) / len(steps), text=t("g_step", n=pos + 1, total=len(steps)))
+st.progress((pos + 1) / len(steps))  # the step number is shown on the card below
 
 phone, words = st.columns([2, 3], vertical_alignment="center")
 with phone:

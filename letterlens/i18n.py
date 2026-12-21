@@ -462,6 +462,14 @@ S = {
                    "退出登录后，这个浏览器会忘记您的名字和显示设置。您的信件仍保存在私人链接里。",
                    "Log keluar membuatkan pelayar ini lupa nama dan tetapan paparan anda. Surat anda kekal dalam pautan peribadi anda.",
                    "வெளியேறினால் இந்த உலாவி உங்கள் பெயரையும் திரை அமைப்புகளையும் மறந்துவிடும். உங்கள் கடிதங்கள் தனிப்பட்ட இணைப்பில் பாதுகாப்பாக இருக்கும்."),
+    # phone mock-up screen titles
+    "ph_home": ("Home", "首页", "Utama", "முகப்பு"), "ph_list": ("Pay", "付款", "Bayar", "செலுத்து"),
+    "ph_form": ("Details", "资料", "Butiran", "விவரங்கள்"), "ph_confirm": ("Confirm", "确认", "Sahkan", "உறுதிசெய்"),
+    "ph_qr": ("Scan", "扫描", "Imbas", "ஸ்கேன்"), "ph_call": ("Phone", "电话", "Telefon", "தொலைபேசி"),
+    "ph_browser": ("Browser", "浏览器", "Pelayar", "உலாவி"), "ph_singpass": ("Log in", "登录", "Log masuk", "உள்நுழை"),
+    "ph_warning": ("Check", "检查", "Semak", "சரிபார்"), "ph_letter": ("Your letter", "您的信", "Surat anda", "உங்கள் கடிதம்"),
+    "ph_done": ("Done", "完成", "Selesai", "முடிந்தது"), "ph_next": ("Next", "下一步", "Seterusnya", "அடுத்து"),
+    "ph_address": ("Address", "网址", "Alamat web", "இணைய முகவரி"), "ph_approve": ("Approve", "批准", "Luluskan", "ஒப்புதல்"),
 }
 
 
