@@ -292,3 +292,4 @@ if r:
                 st.markdown(f"- ~~{name}~~ ({t['removed']})")
 
         st.caption(t["disclaimer"])
+        st.caption(f"Read by {r.get('model_used', lens.MODEL)}")

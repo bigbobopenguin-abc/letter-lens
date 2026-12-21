@@ -49,10 +49,23 @@ python3 test_lens.py
 | File | What it does |
 |---|---|
 | `app.py` | The phone-friendly web page, with screen text in 4 languages |
-| `lens.py` | Reads the photo with Claude (Claude Opus 5.5) and runs the safety checks |
+| `lens.py` | Reads the photo with Claude and runs the safety checks |
 | `samples/` | Two made-up SAMPLE letters: a normal reminder and a scam |
 | `make_samples.py` | Draws the sample letters |
 | `test_lens.py` | Offline tests for the safety checks |
+
+## Choosing the model
+
+Letter Lens uses **Claude Sonnet 5.5 at medium effort** by default. To try another model, add these to
+Streamlit secrets (or set them as environment variables). No code change needed:
+
+```toml
+LETTER_LENS_MODEL = "claude-sonnet-5-5"   # or "claude-opus-5-5", "claude-haiku-5-5"
+LETTER_LENS_EFFORT = "medium"             # or "low", "high"
+```
+
+The bottom of each result shows "Read by ..." with the model that answered. Re-run the accuracy
+test after changing models.
 
 ## Before testing with users
 

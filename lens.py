@@ -7,13 +7,20 @@ this file can be tested without the web page.
 import base64
 import io
 import json
+import os
 import re
 from datetime import date
 
 import anthropic
 from PIL import Image, ImageOps
 
-MODEL = "claude-opus-5-5"
+# Change these in Streamlit secrets (or environment variables) without touching the code:
+#   LETTER_LENS_MODEL  = "claude-sonnet-5-5" | "claude-opus-5-5" | "claude-haiku-5-5"
+#   LETTER_LENS_EFFORT = "low" | "medium" | "high"
+MODEL = os.environ.get("LETTER_LENS_MODEL", "claude-sonnet-5-5")
+EFFORT = os.environ.get("LETTER_LENS_EFFORT", "medium")
+# If a model declines a request for safety reasons, the API retries it on a suitable
+# fallback model in the same call. Haiku models have no server-side fallback.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 MAX_SIDE = 1568  # larger photos are shrunk; this is plenty to read a letter
 
@@ -208,7 +215,11 @@ def _restore_dates(d: dict) -> dict:
 
 # ---------------------------------------------------------------- Claude
 
-def _ask(content: list, effort: str = "high") -> dict:
+def _ask(content: list) -> dict:
+    fallback = {} if MODEL.startswith("claude-haiku") else {
+        "betas": [FALLBACK_BETA],
+        "fallbacks": "default",
+    }
     try:
         response = client().beta.messages.create(
             model=MODEL,
@@ -216,12 +227,11 @@ def _ask(content: list, effort: str = "high") -> dict:
             system=SYSTEM,
             thinking={"type": "adaptive"},
             output_config={
-                "effort": effort,
+                "effort": EFFORT,
                 "format": {"type": "json_schema", "schema": READ_SCHEMA},
             },
-            betas=[FALLBACK_BETA],
-            fallbacks="default",
             messages=[{"role": "user", "content": content}],
+            **fallback,
         )
     except anthropic.AuthenticationError as e:
         raise LensError("No valid Claude API key. Set ANTHROPIC_API_KEY before starting the app.") from e
@@ -239,7 +249,9 @@ def _ask(content: list, effort: str = "high") -> dict:
     text = next((b.text for b in response.content if b.type == "text"), None)
     if text is None:
         raise LensError("No explanation came back. Please try again.")
-    return json.loads(text)
+    result = json.loads(text)
+    result["model_used"] = response.model  # the model that actually answered
+    return result
 
 
 def read_letter(images: list[bytes], language: str, today: date | None = None) -> dict:

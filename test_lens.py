@@ -87,6 +87,46 @@ def test_bad_photo_gives_friendly_error():
     raise AssertionError("expected LensError")
 
 
+class _FakeMessages:
+    def __init__(self):
+        self.calls = []
+
+    def create(self, **kwargs):
+        import json, types
+        self.calls.append(kwargs)
+        body = json.dumps(fake_result())
+        return types.SimpleNamespace(
+            stop_reason="end_turn", model=kwargs["model"],
+            content=[types.SimpleNamespace(type="text", text=body)],
+        )
+
+
+def _with_fake_client(model):
+    import types
+    fake = _FakeMessages()
+    lens._client = types.SimpleNamespace(beta=types.SimpleNamespace(messages=fake))
+    old = lens.MODEL
+    lens.MODEL = model
+    try:
+        result = lens._ask([{"type": "text", "text": "hi"}])
+    finally:
+        lens.MODEL, lens._client = old, None
+    return fake.calls[0], result
+
+
+def test_default_is_sonnet_at_medium_effort_with_fallback():
+    assert lens.MODEL == "claude-sonnet-5-5" and lens.EFFORT == "medium"
+    call, result = _with_fake_client("claude-sonnet-5-5")
+    assert call["output_config"]["effort"] == "medium"
+    assert call["fallbacks"] == "default"
+    assert result["model_used"] == "claude-sonnet-5-5"
+
+
+def test_haiku_sends_no_fallback():
+    call, _ = _with_fake_client("claude-haiku-5-5")
+    assert "fallbacks" not in call and "betas" not in call
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
