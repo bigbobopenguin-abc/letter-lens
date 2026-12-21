@@ -72,6 +72,41 @@ def _pg_pool():
     return _pool
 
 
+def diagnose() -> str:
+    """Why the online database can't be reached, in plain words for whoever set up the app.
+    Never includes the link or the password."""
+    url = config.DATABASE_URL
+    host = url.rsplit("@", 1)[-1].split("/", 1)[0] if "@" in url else ""
+    if not url.startswith(("postgres://", "postgresql://")):
+        return "DATABASE_URL doesn't look like a database link. It should start with postgresql://"
+    if "YOUR-PASSWORD" in url:
+        return "The link still says [YOUR-PASSWORD]. Put your database password there (without the brackets)."
+    if "…" in url or "..." in host:
+        return "The link has '…' in it. Copy the full link with Supabase's copy button instead of typing it."
+    if host.startswith("db.") and host.split(":")[0].endswith(".supabase.co"):
+        return ("This is Supabase's 'Direct connection' link, which Streamlit Cloud can't reach. "
+                "In Supabase press Connect, choose Session pooler, and copy that link instead.")
+    try:
+        import psycopg
+        psycopg.connect(url, connect_timeout=10).close()
+    except Exception as err:
+        text = str(err).lower()
+        for words, hint in (
+            (("password authentication failed",), "Supabase didn't accept the password. Reset it in Supabase "
+             "(Project Settings > Database), use only letters and numbers, and update the secret."),
+            (("tenant or user not found",), "Supabase doesn't recognise this project in that region. Copy the "
+             "Session pooler link again from Supabase's Connect button, without changing the start of it."),
+            (("could not translate host", "name or service not known", "nodename nor servname"),
+             "The server name in the link is wrong. Copy the link again from Supabase's Connect button."),
+            (("network is unreachable", "timeout", "timed out"), "The database didn't answer. If the Supabase "
+             "project is paused or still starting, open it in Supabase and wait until it's ready."),
+        ):
+            if any(w in text for w in words):
+                return hint
+        return f"Connecting failed ({type(err).__name__}). Check the link in Secrets and that the project is running."
+    return "The database answered now. Press Reboot app and try again."
+
+
 def backend() -> str:
     return "postgres" if config.DATABASE_URL else "sqlite"
 

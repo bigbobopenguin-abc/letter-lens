@@ -53,3 +53,22 @@ def test_online_voice_falls_back_quietly_when_unavailable(monkeypatch):
     monkeypatch.setattr(gtts, "gTTS", Broken)
     ui.online_voice.clear()
     assert ui.online_voice("வணக்கம்", "ta") == ""
+
+
+def test_database_link_copy_paste_slips_are_fixed():
+    from letterlens import config
+    tidy = config._tidy_database_url
+    assert tidy("postgresql://postgres.ab:[Pa@ss#1]@aws-0-x.pooler.supabase.com:5432/postgres") == \
+        "postgresql://postgres.ab:Pa%40ss%231@aws-0-x.pooler.supabase.com:5432/postgres"
+    plain = "postgresql://postgres.ab:Abc123@aws-0-x.pooler.supabase.com:5432/postgres"
+    assert tidy(plain) == plain and tidy("") == ""
+
+
+def test_database_problems_are_explained_without_the_password(monkeypatch):
+    from letterlens import config, storage
+    for url, words in (("postgresql://postgres.ab:[YOUR-PASSWORD]@aws-0-x.pooler.supabase.com:5432/postgres", "[YOUR-PASSWORD]"),
+                       ("postgresql://postgres:secret99@db.ab.supabase.co:5432/postgres", "Session pooler"),
+                       ("https://ab.supabase.co", "postgresql://")):
+        monkeypatch.setattr(config, "DATABASE_URL", url)
+        reason = storage.diagnose()
+        assert words in reason and "secret99" not in reason

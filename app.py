@@ -60,8 +60,10 @@ if not s.get("space") or (requested and requested != s.space):
     try:
         space = storage.ensure_space(requested)
     except Exception as err:   # online database unreachable: say so kindly, never show the link
-        print(f"Database unavailable: {type(err).__name__}", flush=True)
+        reason = storage.diagnose()
+        print(f"Database unavailable: {type(err).__name__}: {reason}", flush=True)
         st.error(tr("db_down", list(LANG_LABELS)[s.lang]))
+        st.caption("For whoever set up the app: " + reason)
         st.stop()
     for key in ("letter", "pending", "local_only", "draft", "animation", "auto_sent"):
         s.pop(key, None)

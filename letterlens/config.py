@@ -1,6 +1,7 @@
 """Settings read from the environment (on Streamlit Cloud, from the app's Secrets box)."""
 
 import os
+from urllib.parse import quote
 from pathlib import Path
 
 # Which Claude model reads the letters. Change in Secrets without touching code:
@@ -27,7 +28,24 @@ def _secret(name: str) -> str:
     return value.strip().strip('"').strip()
 
 
-DATABASE_URL = _secret("DATABASE_URL")
+def _tidy_database_url(url: str) -> str:
+    """Fix the usual copy-paste slips in a Supabase link: the password left inside [brackets],
+    or a password with symbols (@ # / ? ...) that must be %-encoded to fit in a link."""
+    head, sep, rest = url.partition("://")
+    if not sep or "@" not in rest:
+        return url
+    login, host = rest.rsplit("@", 1)          # the host part never contains "@"
+    user, colon, password = login.partition(":")
+    if not colon:
+        return url
+    if password.startswith("[") and password.endswith("]") and password != "[YOUR-PASSWORD]":
+        password = password[1:-1]
+    if "%" not in password:                    # not already encoded
+        password = quote(password, safe="")
+    return f"{head}://{user}:{password}@{host}"
+
+
+DATABASE_URL = _tidy_database_url(_secret("DATABASE_URL"))
 
 MAX_PAGES = 6
 SHARE_DAYS = 30  # family share links stop working after this many days
