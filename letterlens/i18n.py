@@ -472,10 +472,6 @@ S = {
     "ph_address": ("Address", "网址", "Alamat web", "இணைய முகவரி"), "ph_approve": ("Approve", "批准", "Luluskan", "ஒப்புதல்"),
     # online voice fallback
     "fetching": ("Getting an online voice…", "正在获取在线语音……", "Mendapatkan suara dalam talian…", "இணையக் குரலைப் பெறுகிறது…"),
-    "online": ("Playing with Google's online voice (this device has no voice for this language).",
-               "正在用 Google 在线语音朗读（这部设备没有这种语言的语音）。",
-               "Dimainkan dengan suara dalam talian Google (peranti ini tiada suara untuk bahasa ini).",
-               "Google இணையக் குரலில் ஒலிக்கிறது (இந்தச் சாதனத்தில் இந்த மொழிக்குக் குரல் இல்லை)."),
     "tap_again": ("Ready. Tap 🔊 again to listen.", "准备好了。再按 🔊 收听。", "Sedia. Tekan 🔊 sekali lagi untuk mendengar.", "தயார். கேட்க 🔊 மீண்டும் அழுத்தவும்."),
 }
 

@@ -367,7 +367,7 @@ export default function({ parentElement, data, setTriggerValue }) {
       if (st.player) st.player.pause();
       st.player = new Audio(audio); st.player.dataset.src = audio; st.player.onended = idle; }
     st.player.playbackRate = rate / 0.9;
-    msg.textContent = words.online;
+    msg.textContent = '';   // just play; no notice about which voice
     st.player.play().then(() => { pause.style.display = stop.style.display = 'inline-block'; })
       .catch(() => { msg.textContent = words.tap_again; });   // phone blocked autoplay: one more tap
   }
@@ -453,7 +453,7 @@ def setting_pills(label: str, options: list, current, field: str, key: str, fmt)
 
 def read_aloud(text: str, voice_lang: str | None = None) -> None:
     voice_lang = voice_lang or lang()
-    words = {k: t(k) for k in ("listen", "pause", "resume", "stop", "novoice", "online", "fetching", "tap_again")}
+    words = {k: t(k) for k in ("listen", "pause", "resume", "stop", "novoice", "fetching", "tap_again")}
     key = "ra_" + hashlib.sha1(f"{voice_lang}|{text}".encode()).hexdigest()[:16]
     want = st.session_state.get(key + "_want", False)
     audio = online_voice(text, voice_lang) if want else ""
