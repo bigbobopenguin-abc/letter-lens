@@ -329,9 +329,9 @@ SPEECH_CSS = """
 .ra{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 .ra button{font:700 17px system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 18px;border-radius:999px;border:0;
   cursor:pointer;margin:0 6px 6px 0;min-height:48px}
-.ra .play{background:#ffae74;color:#281c17;box-shadow:0 3px 9px #281c1722}
-.ra .s{background:#EFEAE0;color:#1F2421;display:none}
-.ra .m{font-size:15px;color:#752a17;margin:4px 0 0}
+.ra .play{background:#fff;color:#1D2A44;border:2px solid #1D2A44!important;box-shadow:none}
+.ra .s{background:#EFE9DE;color:#1D2A44;display:none}
+.ra .m{font-size:15px;color:#8E2119;margin:4px 0 0}
 .ra .m:empty{display:none}
 """
 
@@ -525,6 +525,26 @@ def letter_deadlines(letters: list[dict]) -> list[dict]:
 def progress(L: dict) -> tuple[int, int]:
     total = len(L["result"]["steps"])
     return len([i for i in L["done"] if i < total]), total
+
+
+STAMPS = {"payment": ("💵", "#C8372D"), "tax": ("🧾", "#8E2119"), "cpf": ("🏦", "#2F5BA8"),
+          "hdb": ("🏢", "#2F5BA8"), "healthcare": ("🏥", "#2E6B4A"), "appointment": ("📅", "#2E6B4A"),
+          "insurance": ("☂️", "#6B4FA0"), "application": ("📝", "#B9770E"),
+          "government_notice": ("🏛️", "#1D2A44"), "legal": ("⚖️", "#1D2A44"), "other": ("✉️", "#56617A")}
+
+
+def stamp(cat: str) -> str:
+    """A small postage stamp showing what kind of letter it is (HTML)."""
+    icon, colour = STAMPS.get(cat, STAMPS["other"])
+    return f'<span class="ll-stamp" style="--c:{colour}" title="{e(category(cat))}">{icon}</span>'
+
+
+def postmark(iso: str, top: str = "") -> str:
+    """A round rubber-stamp date, e.g. PAY BY 14 MAR (HTML)."""
+    d = date.fromisoformat(iso)
+    month = f"{d.month}月" if lang() == "zh" else f"{d:%b}"
+    cls = due_label(iso)[1]
+    return f'<span class="ll-post {cls}">{e(top)}<b>{d.day}</b>{e(month)}</span>'
 
 
 def category(cat: str) -> str:

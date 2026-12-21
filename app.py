@@ -109,7 +109,7 @@ def begin():
 
 
 def welcome():
-    design.heading(t["welcome"], ui.t("ob_step", n=1))
+    design.hero(t["welcome"], ui.t("ob_step", n=1))
     with st.container(key="onboarding"):
         profile()
         st.button(t["start"], icon=":material/arrow_forward:", type="primary",
@@ -150,13 +150,13 @@ if setup:
 if page is PAGES["bookmark"]:
     ui.go("dashboard")
 
-# Keep the same six destinations in the same order on every private page.
+# Bottom tab bar: the same five places on every private page. "New letter" sits in the
+# middle as a round red button. The calendar opens from Home and the to-do list.
 NAV = [
     ("dashboard", "home", "nav_home"),
-    ("upload", "add_circle", "nav_new"),
-    ("analysis", "description", "nav_letter"),
+    ("analysis", "description", "nav_letter_tab"),
+    ("upload", "photo_camera", "nav_new"),
     ("plan", "checklist", "nav_plan"),
-    ("calendar", "calendar_month", "nav_calendar"),
     ("family", "group", "nav_family"),
 ]
 letter = storage.navigation_letter(s.space, st.query_params.get("letter") or s.get("letter"))
@@ -164,8 +164,8 @@ with st.container(key="nav_bar", horizontal=True, wrap=True, gap="small"):
     for name, icon, key in NAV:
         contextual = name in ("analysis", "plan")
         params = {"letter": letter} if contextual and letter else {}
-        current = page is PAGES[name] or (name == "plan" and page is PAGES["guide"])
-        with st.container(key="nav_current" if current else f"dest_{name}"):
+        current = page is PAGES[name] or (name == "plan" and page in (PAGES["guide"], PAGES["calendar"]))
+        with st.container(key=f"dest_{name}" + ("_on" if current else "")):
             st.page_link(PAGES[name], label=ui.t(key), icon=f":material/{icon}:",
                          width="stretch", disabled=contextual and not letter, query_params=ui.nav_params(**params))
 
