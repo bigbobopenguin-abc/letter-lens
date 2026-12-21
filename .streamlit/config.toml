@@ -26,3 +26,4 @@ maxUploadSize = 25
 # Reboot the app to pick up new code.
 fileWatcherType = "none"
 runOnSave = false
+enableStaticServing = true

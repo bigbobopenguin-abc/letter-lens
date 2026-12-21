@@ -5,6 +5,14 @@ PDFs that already contain text use that text directly. Photos are read with Tess
 
 import io
 import shutil
+import os
+import sys
+from pathlib import Path
+
+# Windows development environment: use a private Tesseract installation if available.
+_portable = Path(sys.prefix) / "ocr"
+if os.name == "nt" and not shutil.which("tesseract") and (_portable / "tesseract.exe").is_file():
+    os.environ["PATH"] = str(_portable) + os.pathsep + os.environ.get("PATH", "")
 
 from PIL import Image, ImageOps
 

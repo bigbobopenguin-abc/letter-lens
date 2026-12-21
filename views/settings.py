@@ -2,12 +2,12 @@
 
 import streamlit as st
 
-from letterlens import config, storage, ui
+from letterlens import design, config, storage, ui
 from letterlens.i18n import LANG_LABELS
 from letterlens.ui import e, t
 
 s = ui.settings()
-st.markdown(f'<h1>{e(t("s_title"))}</h1>', unsafe_allow_html=True)
+design.heading(t("s_title"), state="focus")
 
 left, right = st.columns(2)
 with left:
@@ -39,7 +39,7 @@ with ui.card("s_privacy"):
     if st.button(t("ob_redo")):
         ui.save_settings(setup_done=False)
         st.session_state["ob_step"] = 0
-        ui.go("welcome")
+        ui.go("dashboard")
     st.markdown(t("s_privacy_list"))
     with st.expander("🗑️ " + t("s_delete_all")):
         st.markdown(t("s_delete_d"))

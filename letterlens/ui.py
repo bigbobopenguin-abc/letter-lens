@@ -45,6 +45,11 @@ def e(text) -> str:
 def save_settings(**changes) -> None:
     st.session_state["settings"] = {**settings(), **changes}
     storage.save_settings(space(), st.session_state["settings"])
+    if st.session_state.get("started") and ("lang" in changes or "size" in changes):
+        import preferences
+        st.session_state.lang = list(LANG_LABELS).index(lang())
+        st.session_state.scale = list(SIZES).index(settings()["size"])
+        preferences.remember()
 
 
 def private_link() -> str:
@@ -79,7 +84,7 @@ def fmt_date(iso: str) -> str:
     d = date.fromisoformat(iso)
     if lang() == "zh":
         return f"{d.year}年{d.month}月{d.day}日"
-    return d.strftime("%-d %b %Y")
+    return f"{d.day} {d:%b %Y}"
 
 
 def due_label(iso: str) -> tuple[str, str]:
@@ -97,7 +102,7 @@ def due_label(iso: str) -> tuple[str, str]:
 CSS = """
 <style>
 :root { --ll-fs: __FS__px; --g:#1E5A45; --g2:#2F7A5F; --ink:#1F2421; --muted:#6B6A60; --line:#E4DCCB;
-        --card:#FFFDF8; --mint:#E2F1E8; --peach:#FBE6D6; --sky:#DFEAF6; --butter:#FBF1CE; --rose:#F9E0DC; }
+        --card:#FFFDF8; --mint:#E2F1E8; --peach:#FBE6D6; --ll-sky:#DFEAF6; --butter:#FBF1CE; --rose:#F9E0DC; }
 html, body, .stApp { font-size: var(--ll-fs); }
 .block-container { padding-top: 1rem; padding-bottom: 4rem; max-width: 980px; }
 header[data-testid="stHeader"] { background: transparent; height: 0; }
@@ -135,7 +140,7 @@ div.st-key-nav_bar > div { flex:none !important; width:auto !important; }
 .ll-chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px; }
 .ll-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 11px; border-radius:999px; font-weight:700; font-size:.82em; background:#F1EADC; color:#3E3A32; border:1px solid var(--line); }
 .ll-chip.ok { background:var(--mint); border-color:#BFDDCB; color:#1E5A45; }
-.ll-chip.info { background:var(--sky); border-color:#C2D5EC; color:#244B78; }
+.ll-chip.info { background:var(--ll-sky); border-color:#C2D5EC; color:#244B78; }
 .ll-chip.warn { background:var(--butter); border-color:#EBD98F; color:#6B5200; }
 .ll-chip.due { background:var(--rose); border-color:#EFC0B7; color:#9A3B26; }
 .ll-chip.soon { background:var(--peach); border-color:#F0CDB2; color:#8A4A17; }
@@ -267,7 +272,7 @@ def placeholders_html(text: str) -> str:
 
 def demo_banner(result: dict | None = None) -> None:
     if result and result.get("source") == "sample":
-        st.markdown(f'<div class="ll-demo">🧪 {e(t("demo_sample_note"))}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="ll-demo">{e(t("demo_sample_note"))}</div>', unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- evidence pop-up
@@ -319,8 +324,8 @@ SPEECH_VOICES = {"en": ["en-sg", "en-gb", "en-us", "en"], "zh": ["zh-cn", "zh-sg
 SPEECH_JS = r"""
 <style>body{margin:0;padding:2px;background:transparent;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 button{font:700 17px system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;margin:0 6px 6px 0}
-#play{background:#1E5A45;color:#fff;box-shadow:0 6px 14px rgba(30,90,69,.25)} .s{background:#EFEAE0;color:#1F2421;display:none}
-#m{font-size:15px;color:#9A3B26;margin:4px 0 0}</style>
+#play{background:#ffae74;color:#281c17;box-shadow:0 3px 9px #281c1722} .s{background:#EFEAE0;color:#1F2421;display:none}
+#m{font-size:15px;color:#752a17;background:#fff0e1;border-radius:8px;margin:4px 0 0}</style>
 <button id="play"></button><button id="pause" class="s"></button><button id="stop" class="s"></button><p id="m"></p>
 <script>
 const text = __TEXT__, langs = __LANGS__, words = __WORDS__, rate = __RATE__;
@@ -391,7 +396,7 @@ def read_aloud(text: str, voice_lang: str | None = None) -> None:
     words = {k: t(k) for k in ("listen", "pause", "resume", "stop", "novoice")}
     page = (SPEECH_JS.replace("__TEXT__", js(text)).replace("__LANGS__", js(SPEECH_VOICES[voice_lang]))
             .replace("__WORDS__", js(words)).replace("__RATE__", js(speech_rate())))
-    st.iframe(page, height=80)
+    st.iframe(page, height=118)
 
 
 # ---------------------------------------------------------------- phone mock-up

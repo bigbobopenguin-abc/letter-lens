@@ -29,8 +29,11 @@ def pdf_pages(raw: bytes) -> tuple[list[bytes], list[str]]:
         pdf = pdfium.PdfDocument(raw)
     except Exception as e:
         raise DocumentError("This PDF could not be opened.") from e
+    if len(pdf) > MAX_PAGES:
+        pdf.close()
+        raise DocumentError(f"Please add at most {MAX_PAGES} pages at a time.")
     images, texts = [], []
-    for i in range(min(len(pdf), MAX_PAGES)):
+    for i in range(len(pdf)):
         page = pdf[i]
         images.append(_to_jpeg(page.render(scale=2).to_pil()))
         texts.append(page.get_textpage().get_text_range().strip())

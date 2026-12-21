@@ -5,7 +5,7 @@ from urllib.parse import quote, urlsplit
 
 import streamlit as st
 
-from letterlens import family, storage, ui
+from letterlens import design, family, storage, ui
 from letterlens.ui import e, md, t
 
 space = ui.space()
@@ -22,8 +22,7 @@ def share_url(token: str) -> str:
         return f"/shared?share={token}"
 
 
-st.markdown(f'<h1 style="margin-bottom:0">{e(t("f_title"))}</h1><p class="ll-muted">{e(t("f_sub"))}</p>',
-            unsafe_allow_html=True)
+design.heading(t("f_title"), t("f_sub"), "bounce")
 st.markdown(f'<div class="ll-chips"><span class="ll-chip ok">🔒 {e(t("f_never"))}</span></div>', unsafe_allow_html=True)
 
 left, right = st.columns([1, 1])

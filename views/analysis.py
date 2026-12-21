@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from letterlens import analysis, evidence, storage, ui
+from letterlens import design, analysis, evidence, storage, ui
 from letterlens.ui import e, md, t
 
 L = ui.current_letter()
@@ -12,6 +12,7 @@ if not L:
         ui.go("upload")
     st.stop()
 r = L["result"]
+design.heading(t("nav_letter"), r["title"], "notice" if r["scam"]["level"] != "low" else "hello")
 ui.demo_banner(r)
 
 # ---- language changed since this was explained?
@@ -44,7 +45,7 @@ with ui.card("from", t("a_from")):
     ui.chips((ui.category(r["category"]), "info"),
              (t("action_yes") if r["action_required"] else t("action_no"), "due" if r["action_required"] else "ok"),
              (t("b_stated"), "ok") if sender_ok else (t("b_verify"), "warn"))
-    st.markdown(f"**{md(r['title'])}**")
+
 
 # ---- scam check (shown early: it matters most)
 scam = r["scam"]

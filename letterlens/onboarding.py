@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 import streamlit as st
 
-from letterlens import storage, ui
+from letterlens import design, storage, ui
 from letterlens.i18n import LANG_LABELS
 from letterlens.ui import e, t
 
@@ -56,10 +56,10 @@ def _nav(back: int | None, next_step: int | None) -> None:
 
 
 def show() -> None:
-    step = st.session_state.setdefault("ob_step", 0)
+    step = st.session_state.setdefault("ob_step", 1)
     s = ui.settings()
+    design.heading(t("ob_step", n=step + 1), state=("hello", "focus", "bounce", "notice")[step])
     with st.container(key="onboard_wrap"), ui.card("onboard"):
-        st.markdown(f'<div class="ll-eyebrow">{e(t("ob_step", n=step + 1))}</div>', unsafe_allow_html=True)
         st.progress((step + 1) / 4)
 
         if step == 0:
@@ -92,5 +92,5 @@ def show() -> None:
                 st.link_button(t("ob_wa"), "https://wa.me/?text=" + quote(t("ob_wa_msg", link=link)),
                                width="stretch")
             st.caption("📱 " + t("ob_home"))
-            st.button(t("ob_done"), type="primary", width="stretch", on_click=_finish)
+            st.button(t("ob_done"), key="ob_done", type="primary", width="stretch", on_click=_finish)
             _nav(2, None)
