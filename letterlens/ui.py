@@ -1,0 +1,444 @@
+"""Shared screen pieces: theme, navigation, cards, evidence pop-up, read-aloud, phone mock-ups."""
+
+import html
+import json
+from datetime import date
+
+import streamlit as st
+
+from . import config, evidence, storage
+from .i18n import LANG_LABELS, tr
+
+GREEN = "#1E5A45"
+LABEL_STYLE = {  # evidence label -> (css class, i18n key)
+    "stated": ("ok", "b_stated"),
+    "explained": ("info", "b_explained"),
+    "general": ("muted", "b_general"),
+    "not_stated": ("muted", "b_not_stated"),
+    "needs_check": ("warn", "b_verify"),
+}
+SIZES = {"normal": 17, "large": 20, "xl": 23}
+
+
+# ---------------------------------------------------------------- state
+
+def space() -> str:
+    return st.session_state["space"]
+
+
+def settings() -> dict:
+    return st.session_state["settings"]
+
+
+def lang() -> str:
+    return settings()["lang"]
+
+
+def t(key: str, **kw) -> str:
+    return tr(key, lang(), **kw)
+
+
+def e(text) -> str:
+    return html.escape(str(text))
+
+
+def save_settings(**changes) -> None:
+    st.session_state["settings"] = {**settings(), **changes}
+    storage.save_settings(space(), st.session_state["settings"])
+
+
+def nav_params(**extra) -> dict:
+    return {"space": space(), **extra}
+
+
+def go(page: str, **params) -> None:
+    """Switch page, keeping the private space id in the link."""
+    st.switch_page(st.session_state["pages"][page], query_params=nav_params(**params))
+
+
+def current_letter() -> dict | None:
+    """The letter named in the link (?letter=...), or the one last opened."""
+    letter_id = st.query_params.get("letter") or st.session_state.get("letter")
+    L = storage.get_letter(space(), letter_id) if letter_id else None
+    if L:
+        st.session_state["letter"] = L["id"]
+    return L
+
+
+def fmt_date(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    if lang() == "zh":
+        return f"{d.year}年{d.month}月{d.day}日"
+    return d.strftime("%-d %b %Y")
+
+
+def due_label(iso: str) -> tuple[str, str]:
+    """('Overdue' | 'Due today' | 'In 5 days', css class)"""
+    n = (date.fromisoformat(iso) - date.today()).days
+    if n < 0:
+        return t("overdue"), "due"
+    if n == 0:
+        return t("due_today"), "due"
+    return t("due_in", n=n), "soon" if n <= settings()["remind_days"] else ""
+
+
+# ---------------------------------------------------------------- theme
+
+CSS = """
+<style>
+:root { --ll-fs: __FS__px; --g:#1E5A45; --g2:#2F7A5F; --ink:#1F2421; --muted:#6B6A60; --line:#E4DCCB;
+        --card:#FFFDF8; --mint:#E2F1E8; --peach:#FBE6D6; --sky:#DFEAF6; --butter:#FBF1CE; --rose:#F9E0DC; }
+html, body, .stApp { font-size: var(--ll-fs); }
+.block-container { padding-top: 1rem; padding-bottom: 4rem; max-width: 980px; }
+header[data-testid="stHeader"] { background: transparent; height: 0; }
+.stMarkdown p, .stMarkdown li, [data-testid="stWidgetLabel"] p, .stCheckbox p, .stRadio p { font-size: var(--ll-fs); line-height: 1.55; }
+button p { font-size: calc(var(--ll-fs) * .95) !important; font-weight: 700; }
+h1, h2, h3 { font-family: Fraunces, Georgia, serif !important; letter-spacing: -.01em; color: var(--ink); }
+@keyframes ll-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ll-pulse { 0% { box-shadow: 0 0 0 0 rgba(30,90,69,.55); } 70% { box-shadow: 0 0 0 14px rgba(30,90,69,0); } 100% { box-shadow: 0 0 0 0 rgba(30,90,69,0); } }
+@keyframes ll-scan { 0% { top: 8%; } 50% { top: 84%; } 100% { top: 8%; } }
+
+/* brand bar */
+.ll-brand { display:flex; align-items:center; gap:10px; font-family:Fraunces,Georgia,serif; font-weight:600; font-size:1.35rem; color:var(--ink); }
+.ll-logo { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:var(--g); color:#fff; font-size:20px; box-shadow:0 4px 10px rgba(30,90,69,.25); }
+.ll-demo { background:var(--butter); border:1px solid #EBD98F; color:#5C4B05; border-radius:14px; padding:7px 12px; font-size:.74em; font-weight:700; margin:4px 0; line-height:1.4; }
+.ll-h1 { font-family:Fraunces,Georgia,serif; font-weight:600; font-size:clamp(1.55em, 5.5vw, 2.4em); line-height:1.12; margin:.1em 0 .3em; color:var(--ink); }
+
+/* nav pills: one row you can swipe sideways */
+div.st-key-nav_bar { flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; }
+div.st-key-nav_bar::-webkit-scrollbar { display:none; }
+div.st-key-nav_bar > div { flex:none !important; width:auto !important; }
+[data-testid="stPageLink"] a { white-space:nowrap; }
+[data-testid="stPageLink"] a { border-radius:999px; padding:6px 14px; background:var(--card); border:1px solid var(--line); }
+[data-testid="stPageLink"] a:hover { background:var(--mint); }
+[data-testid="stPageLink"] a[aria-current="page"], [data-testid="stPageLink-NavLink"][aria-current="page"] { background:var(--g); border-color:var(--g); }
+[data-testid="stPageLink"] a[aria-current="page"] p { color:#fff !important; }
+[data-testid="stPageLink"] p { font-weight:700; font-size:.92em !important; }
+
+/* text bits */
+.ll-eyebrow { font-size:.72em; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.ll-section { font-size:.78em; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:22px 0 2px 4px; }
+.ll-big { font-family:Fraunces,Georgia,serif; font-size:1.5em; font-weight:600; line-height:1.2; color:var(--ink); }
+.ll-muted { color:var(--muted); }
+.ll-chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px; }
+.ll-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 11px; border-radius:999px; font-weight:700; font-size:.82em; background:#F1EADC; color:#3E3A32; border:1px solid var(--line); }
+.ll-chip.ok { background:var(--mint); border-color:#BFDDCB; color:#1E5A45; }
+.ll-chip.info { background:var(--sky); border-color:#C2D5EC; color:#244B78; }
+.ll-chip.warn { background:var(--butter); border-color:#EBD98F; color:#6B5200; }
+.ll-chip.due { background:var(--rose); border-color:#EFC0B7; color:#9A3B26; }
+.ll-chip.soon { background:var(--peach); border-color:#F0CDB2; color:#8A4A17; }
+.ll-chip.muted { background:#EFEBE3; color:#6B6A60; }
+.ll-chip.high { background:var(--rose); border-color:#EFC0B7; color:#9A3B26; }
+.ll-chip.medium { background:var(--peach); border-color:#F0CDB2; color:#8A4A17; }
+.ll-chip.low { background:#EFEBE3; color:#6B6A60; }
+.ll-quote { border-left:4px solid var(--g); background:#F4F8F5; padding:10px 14px; border-radius:0 12px 12px 0; font-family:Georgia,serif; color:#2C3A33; margin:6px 0; }
+.ll-quote small { display:block; font-family:'Nunito Sans',sans-serif; color:var(--muted); margin-top:4px; font-size:.8em; }
+.ll-doc { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; font-family:Georgia,serif; font-size:.92em; line-height:1.6; max-height:420px; overflow:auto; box-shadow:inset 0 0 0 4px #FBF8F1; }
+.ll-mark { background:#E2F1E8; border-radius:4px; padding:0 2px; }
+.ll-mark.focus { background:#FFE59A; box-shadow:0 0 0 2px #F2C84B; }
+.ll-ph { background:#E9E4F5; color:#4B3F7A; border-radius:6px; padding:0 4px; font-family:'Nunito Sans',sans-serif; font-size:.85em; font-weight:700; }
+
+/* cards */
+div[class*="st-key-card_"] { background:var(--card); border:1px solid var(--line) !important; border-radius:20px !important;
+  box-shadow:0 4px 18px rgba(60,50,30,.06); padding:18px 20px !important; animation: ll-rise .35s ease both; }
+div[class*="st-key-card_hero"] { background:linear-gradient(135deg,#FFFDF8 0%,#EFF6F0 100%); padding:26px 24px !important; }
+div[class*="st-key-card_scam_low"] { background:#F1F8F3; }
+div[class*="st-key-card_scam_caution"] { background:#FFF8E1; border-color:#EBD98F !important; }
+div[class*="st-key-card_scam_high"] { background:#FDEDEA; border-color:#EFC0B7 !important; }
+div[class*="st-key-card_step_"] { border-left:6px solid var(--g) !important; }
+div[class*="st-key-card_stepdone_"] { border-left:6px solid #BFDDCB !important; opacity:.8; }
+div[class*="st-key-card_needs_"] { border-left:6px solid #E0B93A !important; background:#FFFBEE; }
+div[class*="st-key-card_feature"] { min-height: 170px; }
+
+/* language pills */
+div[data-testid="stRadioGroup"] { gap:6px; flex-wrap:wrap; }
+label[data-testid="stRadioOption"] p { font-size:.85em !important; }
+label[data-testid="stRadioOption"] { margin:0 !important; padding:4px 12px; border-radius:999px; background:var(--card); border:1px solid var(--line); cursor:pointer; }
+label[data-testid="stRadioOption"] > div > div:first-child { display:none; }
+label[data-testid="stRadioOption"] > div > div[data-testid="stMarkdownContainer"] { padding:0 !important; margin:0 !important; }
+label[data-testid="stRadioOption"][data-selected="true"] { background:var(--g); border-color:var(--g); }
+label[data-testid="stRadioOption"][data-selected="true"] p { color:#fff !important; font-weight:700; }
+
+/* buttons */
+.stButton button, .stDownloadButton button, .stLinkButton a, .stFormSubmitButton button { border-radius:999px; font-weight:700; padding:8px 20px; min-height:48px; }
+.stButton button[kind="primary"], .stFormSubmitButton button[kind="primaryFormSubmit"] { box-shadow:0 6px 14px rgba(30,90,69,.25); }
+div[data-testid="stExpander"] details { background:var(--card); border-radius:16px; border-color:var(--line); }
+div[data-testid="stProgress"] > div > div { height:12px; border-radius:999px; }
+
+/* phone mock-up */
+.ll-phone { width:250px; height:500px; margin:6px auto; border-radius:38px; background:#1F2421; padding:12px; box-shadow:0 18px 40px rgba(31,36,33,.25); position:relative; }
+.ll-phone:before { content:""; position:absolute; top:18px; left:50%; transform:translateX(-50%); width:70px; height:18px; background:#1F2421; border-radius:12px; z-index:2; }
+.ll-screen { width:100%; height:100%; border-radius:28px; background:#F7F7F4; overflow:hidden; display:flex; flex-direction:column; font-family:'Nunito Sans',sans-serif; font-size:13px; color:#222; }
+.ll-sbar { height:62px; background:#fff; border-bottom:1px solid #eee; display:flex; align-items:flex-end; padding:0 16px 8px; font-weight:800; font-size:13px; }
+.ll-sbody { flex:1; padding:14px; display:flex; flex-direction:column; gap:10px; position:relative; }
+.ll-row { background:#fff; border:1px solid #e6e6e0; border-radius:12px; padding:11px 12px; font-weight:700; }
+.ll-field { background:#fff; border:1px solid #d9d9d2; border-radius:10px; padding:8px 10px; }
+.ll-field small { display:block; color:#888; font-size:10px; font-weight:700; text-transform:uppercase; }
+.ll-btn { background:#1E5A45; color:#fff; border-radius:12px; padding:11px; text-align:center; font-weight:800; }
+.ll-tap { outline:3px solid #F2B705; animation: ll-pulse 1.6s infinite; position:relative; }
+.ll-tap:after { content:"👆"; position:absolute; right:-6px; bottom:-14px; font-size:22px; }
+.ll-apps { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:6px; }
+.ll-app { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10px; color:#555; }
+.ll-app i { width:46px; height:46px; border-radius:14px; background:#E8E4DA; display:block; }
+.ll-app.tapped i { background:#1E5A45; }
+.ll-qr { margin:20px auto; width:150px; height:150px; border:3px solid #1E5A45; border-radius:16px; position:relative;
+  background:repeating-linear-gradient(90deg,#222 0 8px,#fff 8px 14px), repeating-linear-gradient(0deg,#222 0 6px,transparent 6px 12px); background-blend-mode:screen; }
+.ll-qr:after { content:""; position:absolute; left:6%; right:6%; height:3px; background:#F2B705; animation: ll-scan 2.4s infinite; }
+.ll-warnscreen { background:#FFF6D6; border:2px solid #E0B93A; border-radius:16px; padding:14px; font-weight:700; color:#5C4B05; text-align:center; }
+.ll-caption { text-align:center; font-size:.78em; color:var(--muted); margin-top:6px; }
+.ll-dial { font-size:20px; font-weight:800; text-align:center; letter-spacing:1px; margin:14px 0; }
+.ll-keys { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; justify-items:center; }
+.ll-keys span { width:46px; height:46px; border-radius:50%; background:#EAE6DC; display:grid; place-items:center; font-weight:800; }
+.ll-call { width:56px; height:56px; border-radius:50%; background:#2E9E5B; margin:10px auto 0; display:grid; place-items:center; color:#fff; font-size:22px; }
+
+/* calendar */
+.ll-cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+.ll-cal .h { font-size:.72em; font-weight:800; color:var(--muted); text-align:center; text-transform:uppercase; }
+.ll-cal .d { min-height:58px; border-radius:12px; background:var(--card); border:1px solid var(--line); padding:4px 6px; font-size:.8em; }
+.ll-cal .d.empty { background:transparent; border:none; }
+.ll-cal .d.today { outline:2px solid var(--g); }
+.ll-cal .d b { display:block; font-weight:800; }
+.ll-dot { display:block; margin-top:3px; border-radius:6px; padding:1px 4px; font-size:.75em; font-weight:700; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; background:var(--mint); color:#1E5A45; }
+.ll-dot.due { background:var(--rose); color:#9A3B26; }
+.ll-dot.soon { background:var(--peach); color:#8A4A17; }
+.ll-dot.done { background:#EFEBE3; color:#8A887E; text-decoration:line-through; }
+.ll-bar { height:10px; border-radius:999px; background:var(--mint); }
+.ll-bar > span { display:block; height:100%; border-radius:999px; background:var(--g); }
+
+@media (max-width: 640px) {
+  .block-container { padding-left: 14px; padding-right: 14px; }
+  [data-testid="stPageLink"] a { padding:4px 11px; }
+  [data-testid="stPageLink"] p { font-size:.8em !important; }
+  h1 { font-size: 1.7em !important; }
+  .ll-brand { font-size:1.15rem; } .ll-logo { width:32px; height:32px; font-size:17px; }
+  .ll-cal .d { min-height:44px; padding:3px; }
+  .ll-dot { font-size:0; height:8px; padding:0; }
+}
+</style>
+"""
+
+
+def inject_css() -> None:
+    st.markdown(CSS.replace("__FS__", str(SIZES.get(settings()["size"], 20))), unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------------- layout pieces
+
+def card(name: str, eyebrow: str = ""):
+    box = st.container(border=True, key=f"card_{name}")
+    if eyebrow:
+        box.markdown(f'<div class="ll-eyebrow">{e(eyebrow)}</div>', unsafe_allow_html=True)
+    return box
+
+
+def section(label: str) -> None:
+    st.markdown(f'<div class="ll-section">{e(label)}</div>', unsafe_allow_html=True)
+
+
+def chips(*items) -> None:
+    """items: (text, css class). Text is escaped."""
+    inner = "".join(f'<span class="ll-chip {cls}">{e(text)}</span>' for text, cls in items if text)
+    if inner:
+        st.markdown(f'<div class="ll-chips">{inner}</div>', unsafe_allow_html=True)
+
+
+def label_chip(label: str) -> tuple[str, str]:
+    cls, key = LABEL_STYLE[label]
+    return t(key), cls
+
+
+def placeholders_html(text: str) -> str:
+    """Escape text and show placeholders like [NAME-1] as soft badges."""
+    import re
+    return re.sub(r"\[([A-Z]+-\d+)\]", r'<span class="ll-ph">\1</span>', e(text))
+
+
+def demo_banner(result: dict | None = None) -> None:
+    if result and result.get("source") == "sample":
+        st.markdown(f'<div class="ll-demo">🧪 {e(t("demo_sample_note"))}</div>', unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------------- evidence pop-up
+
+def evidence_button(result: dict, item: dict, key: str) -> None:
+    """'Show in letter' button that opens the exact sentence, highlighted."""
+    ev = item["evidence"]
+    if not evidence.is_backed(ev):
+        return
+    if st.button(t("show_proof"), key=f"proof_{key}", type="tertiary"):
+        st.dialog(t("proof_title"), width="large")(_evidence_dialog)(result, ev)
+
+
+def _evidence_dialog(result: dict, ev: dict) -> None:
+    page = next(p for p in result["pages"] if p["page"] == ev["page"])
+    st.markdown(
+        f'<div class="ll-quote">“{placeholders_html(ev["quote"])}”<small>{e(t("proof_page", n=ev["page"]))}'
+        f'{" · " + e(t("proof_close_match")) if ev["status"] == evidence.CLOSE else ""}</small></div>',
+        unsafe_allow_html=True,
+    )
+    span = evidence.find_span(page["text"], ev["quote"])
+    text = page["text"]
+    if span:
+        lo, hi = max(0, span[0] - 90), min(len(text), span[1] + 220)
+        lo = text.rfind("\n", 0, lo) + 1 if lo else 0  # start at a line break
+        excerpt = ("…" if lo else "") + text[lo:hi] + ("…" if hi < len(text) else "")
+        body = evidence.highlight(excerpt, [ev["quote"]], focus=ev["quote"])
+        st.markdown(f'<div class="ll-doc">{_ph(body)}</div>', unsafe_allow_html=True)
+    with st.expander(t("a_whole_page", n=ev["page"])):
+        st.markdown(f'<div class="ll-doc">{_ph(evidence.highlight(text, [ev["quote"]], focus=ev["quote"]))}</div>',
+                    unsafe_allow_html=True)
+
+
+def _ph(escaped_html: str) -> str:
+    import re
+    return re.sub(r"\[([A-Z]+-\d+)\]", r'<span class="ll-ph">\1</span>', escaped_html)
+
+
+def doc_html(result: dict, page: dict) -> str:
+    from .analysis import evidence_quotes
+    return f'<div class="ll-doc">{_ph(evidence.highlight(page["text"], evidence_quotes(result)))}</div>'
+
+
+# ---------------------------------------------------------------- read aloud
+
+SPEECH_VOICES = {"en": ["en-sg", "en-gb", "en-us", "en"], "zh": ["zh-cn", "zh-sg", "zh"],
+                 "ms": ["ms-my", "ms", "id-id", "id"], "ta": ["ta-in", "ta-sg", "ta-lk", "ta"]}
+
+SPEECH_JS = r"""
+<style>body{margin:0;padding:2px;background:transparent;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+button{font:700 17px system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;margin:0 6px 6px 0}
+#play{background:#1E5A45;color:#fff;box-shadow:0 6px 14px rgba(30,90,69,.25)} .s{background:#EFEAE0;color:#1F2421;display:none}
+#m{font-size:15px;color:#9A3B26;margin:4px 0 0}</style>
+<button id="play"></button><button id="pause" class="s"></button><button id="stop" class="s"></button><p id="m"></p>
+<script>
+const text = __TEXT__, langs = __LANGS__, words = __WORDS__, rate = __RATE__;
+const synth = window.speechSynthesis, play = document.getElementById('play'), pause = document.getElementById('pause'),
+      stop = document.getElementById('stop'), msg = document.getElementById('m');
+play.textContent = '🔊 ' + words.listen; pause.textContent = '⏸ ' + words.pause; stop.textContent = '⏹ ' + words.stop;
+function voices() { return new Promise(done => { const now = synth.getVoices(); if (now.length) return done(now);
+  synth.onvoiceschanged = () => done(synth.getVoices()); setTimeout(() => done(synth.getVoices()), 2000); }); }
+function pick(list) { const norm = v => v.lang.toLowerCase().replace('_', '-');
+  for (const want of langs) { const exact = list.find(v => norm(v) === want); if (exact) return exact;
+    const near = list.find(v => norm(v).split('-')[0] === want.split('-')[0]); if (near) return near; } return null; }
+function pieces(s) { const out = [];
+  for (const line of s.split(/\n+/)) {
+    const marked = line.replace(/([.!?])\s+/g, '$1\u0001').replace(/([。！？।])/g, '$1\u0001');
+    for (let part of marked.split('\u0001')) { part = part.trim();
+      while (part.length > 160) { let cut = Math.max(part.lastIndexOf(',', 160), part.lastIndexOf('，', 160), part.lastIndexOf(' ', 160));
+        if (cut < 40) cut = 160; out.push(part.slice(0, cut + 1)); part = part.slice(cut + 1).trim(); }
+      if (part) out.push(part); } } return out; }
+function idle() { pause.style.display = stop.style.display = 'none'; play.textContent = '🔊 ' + words.listen; }
+play.onclick = async () => {
+  if (!synth) { msg.textContent = words.novoice; return; }
+  if (synth.paused) { synth.resume(); play.textContent = '🔊 ' + words.listen; return; }
+  synth.cancel(); const voice = pick(await voices());
+  if (!voice) { msg.textContent = words.novoice; return; }
+  msg.textContent = ''; const parts = pieces(text);
+  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.voice = voice; u.lang = voice.lang; u.rate = rate;
+    if (i === parts.length - 1) u.onend = idle; synth.speak(u); });
+  pause.style.display = stop.style.display = 'inline-block';
+};
+pause.onclick = () => { synth.pause(); play.textContent = '▶ ' + words.resume; };
+stop.onclick = () => { synth.cancel(); idle(); };
+</script>"""
+
+
+def js(value) -> str:
+    """Safe to put inside <script>: the text can come from a letter, so treat it as untrusted."""
+    return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+def read_aloud(text: str, voice_lang: str | None = None) -> None:
+    voice_lang = voice_lang or lang()
+    words = {k: t(k) for k in ("listen", "pause", "resume", "stop", "novoice")}
+    page = (SPEECH_JS.replace("__TEXT__", js(text)).replace("__LANGS__", js(SPEECH_VOICES[voice_lang]))
+            .replace("__WORDS__", js(words)).replace("__RATE__", js(float(settings().get("rate", 0.85)))))
+    st.iframe(page, height=80)
+
+
+# ---------------------------------------------------------------- phone mock-up
+
+def phone_screen(spec: dict, values: dict) -> str:
+    """An illustrative phone screen. values: things from the letter (escaped here)."""
+    kind = spec["kind"]
+    bar = {"home": "Home", "list": "Pay", "form": "Details", "confirm": "Confirm", "qr": "Scan",
+           "call": "Phone", "browser": "Browser", "singpass": "Log in", "warning": "Check", "letter": "Your letter",
+           "done": "Done"}[kind]
+    if kind == "home":
+        apps = "".join(
+            f'<div class="ll-app{" tapped" if i == 4 else ""}"><i{" class=ll-tap" if i == 4 else ""}></i>'
+            f'{e(spec.get("tap", "App")) if i == 4 else "&nbsp;"}</div>' for i in range(9))
+        body = f'<div class="ll-apps">{apps}</div>'
+    elif kind == "list":
+        body = "".join(f'<div class="ll-row{" ll-tap" if i == spec.get("tap") else ""}">{e(r)}</div>'
+                       for i, r in enumerate(spec["rows"]))
+    elif kind == "form":
+        fields = []
+        for f in spec["fields"]:
+            label = {"reference": t("g_field_ref"), "amount": t("g_field_amount")}[f]
+            fields.append(f'<div class="ll-field"><small>{e(label)}</small>{placeholders_html(values.get(f) or "…")}</div>')
+        body = "".join(fields) + '<div class="ll-btn ll-tap">Next</div>'
+    elif kind == "qr":
+        body = '<div class="ll-qr"></div>'
+    elif kind == "call":
+        keys = "".join(f"<span>{k}</span>" for k in "123456789*0#")
+        body = f'<div class="ll-dial">{e(values.get("phone") or "")}</div><div class="ll-keys">{keys}</div><div class="ll-call ll-tap">📞</div>'
+    elif kind == "browser":
+        body = f'<div class="ll-field ll-tap"><small>Address</small>{e(values.get("website") or "….gov.sg")}</div>' + \
+               '<div class="ll-row">&nbsp;</div><div class="ll-row">&nbsp;</div>'
+    elif kind == "singpass":
+        body = ('<div class="ll-row" style="text-align:center">Singpass</div>'
+                f'<div class="ll-warnscreen">⚠️ {e(t("g_singpass_warn"))}</div><div class="ll-btn ll-tap">Approve</div>')
+    elif kind == "warning":
+        body = (f'<div class="ll-warnscreen">⚠️ {e(t("g_warning"))}<br><br>'
+                f'{placeholders_html(values.get("amount") or "")}</div>')
+    elif kind == "letter":
+        body = ('<div class="ll-row" style="height:200px;background:#fff;font-family:Georgia,serif;font-weight:400;font-size:11px;'
+                f'color:#555">▬▬▬▬▬<br>▬▬▬▬▬▬▬▬<br><br><mark style="background:#FFE59A">{e(values.get("quote", "")[:120])}</mark>'
+                '<br><br>▬▬▬▬▬▬▬</div>')
+    else:  # done
+        body = '<div style="font-size:54px;text-align:center;margin-top:40px">✅</div><div class="ll-btn">Save receipt</div>'
+    return (f'<div class="ll-phone"><div class="ll-screen"><div class="ll-sbar">{e(bar)}</div>'
+            f'<div class="ll-sbody">{body}</div></div></div><div class="ll-caption">{e(t("g_illustration"))}</div>')
+
+
+# ---------------------------------------------------------------- letters helpers
+
+def letter_deadlines(letters: list[dict]) -> list[dict]:
+    """All confirmed deadlines across letters: {letter, index, title, date, done}."""
+    out = []
+    for L in letters:
+        for i, s in enumerate(L["result"]["steps"]):
+            if s["deadline"]["status"] == "confirmed":
+                out.append({"letter": L, "index": i, "title": s["title"], "date": s["deadline"]["date"],
+                            "done": i in L["done"]})
+    return sorted(out, key=lambda d: d["date"])
+
+
+def progress(L: dict) -> tuple[int, int]:
+    total = len(L["result"]["steps"])
+    return len([i for i in L["done"] if i < total]), total
+
+
+def category(cat: str) -> str:
+    return t(f"cat_{cat}")
+
+
+def lang_switch(key: str = "lang_pick") -> None:
+    """Language pills; changing them saves the setting."""
+    codes = list(LANG_LABELS)
+    choice = st.radio(t("lang_label"), codes, index=codes.index(lang()), format_func=LANG_LABELS.get,
+                      horizontal=True, key=key, label_visibility="collapsed")
+    if choice != lang():
+        save_settings(lang=choice)
+        st.rerun()
+
+
+def ai_ready() -> bool:
+    return config.ai_enabled()
+
+
+def md(text) -> str:
+    """Escape untrusted text (from a letter, the AI or a family note) for st.markdown."""
+    import re
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|<>~])", r"\\\1", str(text))

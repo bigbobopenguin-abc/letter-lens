@@ -1,0 +1,22 @@
+"""Settings read from the environment (on Streamlit Cloud, from the app's Secrets box)."""
+
+import os
+from pathlib import Path
+
+# Which Claude model reads the letters. Change in Secrets without touching code:
+#   LETTER_LENS_MODEL  = "claude-sonnet-5-5" | "claude-opus-5-5" | "claude-haiku-5-5"
+#   LETTER_LENS_EFFORT = "low" | "medium" | "high"
+MODEL = os.environ.get("LETTER_LENS_MODEL", "claude-sonnet-5-5")
+EFFORT = os.environ.get("LETTER_LENS_EFFORT", "medium")
+
+# Where the app keeps letters' explanations (never photos). On Streamlit Community Cloud
+# this folder is wiped when the app restarts, so treat it as short-term storage.
+DATA_DIR = Path(os.environ.get("LETTER_LENS_DATA", Path(__file__).resolve().parent.parent / "data"))
+
+MAX_PAGES = 6
+SHARE_DAYS = 30  # family share links stop working after this many days
+
+
+def ai_enabled() -> bool:
+    """True when a Claude API key is set. Without one the app runs in a labelled demo mode."""
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))

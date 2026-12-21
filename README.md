@@ -1,73 +1,71 @@
 # Letter Lens
 
-Take a photo of a letter. Letter Lens explains it simply in **English, 中文, Bahasa Melayu or தமிழ்**.
-Built for older Singaporeans who find official English hard, starting with our own grandpa and father.
-YAI Singapore Youth AI Hackathon, Quest 3 (AI for Good).
+Letter Lens helps older people understand official letters (bills, government notices, appointments) in **English, 中文, Bahasa Melayu and தமிழ்**.
+Take a photo or upload a PDF. Letter Lens explains what the letter says, shows the exact sentence each answer comes from, and builds a to-do list.
+It also gives phone walkthroughs, flags possible scams, tracks deadlines, and lets you share a safe summary with family.
 
-## What it does
-
-- **What this letter means:** 2-4 simple sentences in your language.
-- **What you need to do:** each action with its deadline and amount, plus a button to add a calendar reminder (3 days before).
-- **Is this letter real?** A scam check: warning signs such as threats, gift-card payment, requests for passwords or OTPs, and links that are not on gov.sg.
-- **How to do it on your phone:** simple general steps.
-- **Read aloud** using the phone's own voice, **bigger text**, and **send to my family on WhatsApp**.
-
-## Safety rules (checked in code, not just asked for)
-
-| Rule | How |
-|---|---|
-| No made-up actions, dates or amounts | Every action, fact and contact must quote the letter's own words. Anything that can't be found in the letter is removed and listed under "Show where this came from". |
-| No full NRIC on screen | NRIC/FIN numbers are masked (S****567D) everywhere. |
-| Odd links flagged | A plain rule lists links that are not gov.sg and raises the scam risk. |
-| Photos not saved | Photos are only sent to Claude to read; nothing is stored. |
-| Not advice | Letter Lens explains letters. It never tells you to pay or click; it says to call the number printed on the letter or visit ServiceSG. |
+Built for the YAI Singapore Youth AI Hackathon (Quest 3: AI for Good).
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
-```
-
-```bash
-ant auth login   # or set ANTHROPIC_API_KEY
-```
-
-```bash
+sudo apt install tesseract-ocr tesseract-ocr-chi-sim tesseract-ocr-msa tesseract-ocr-tam   # Windows: install Tesseract from UB Mannheim
 streamlit run app.py
 ```
 
-Open it on a phone on the same Wi-Fi using the "Network URL" Streamlit prints. The camera needs HTTPS on most phones, so if the camera does not open, use the upload button to choose a photo instead.
+Without an `ANTHROPIC_API_KEY`, the app runs in **demo mode**. The three sample letters show ready-made, clearly labelled example results. Your own letters are still read and masked locally, but they are not explained.
 
-Run the offline safety tests (no API key needed):
+Settings (environment variables or Streamlit Cloud *Secrets*):
+
+| Name | Default | What it does |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | none | Turns on real AI explanations |
+| `LETTER_LENS_MODEL` | `claude-sonnet-5-5` | Model |
+| `LETTER_LENS_EFFORT` | `medium` | Effort level |
+| `LETTER_LENS_DATA` | `./data` | Where the SQLite database is stored |
+
+**Streamlit Community Cloud:** `packages.txt` installs Tesseract. Reboot the app after pulling this version. The SQLite data is wiped whenever the app restarts, which is fine for a demo but not for real use.
+
+## Privacy pipeline (runs before every AI request)
+
+1. **Upload**: the photo or PDF is kept in memory only and never saved.
+2. **OCR on the server**: the PDF text layer is used if there is one, otherwise Tesseract. The image is then thrown away.
+3. **Local PII detection** (`letterlens/pii.py`) finds NRIC/FIN, names, home addresses, phones, emails, bank and card numbers, account and reference numbers, dates of birth and passport numbers.
+   - The official letterhead address and the "contact us" numbers are kept.
+   - Amounts, dates, organisation names and instructions are kept.
+4. **Masking** replaces each found item with a placeholder such as `[NAME-1]` or `[NRIC-1]`. The same value always gets the same placeholder.
+5. **Review stop**: if anything is *uncertain* (a garbled ID, a possible name, low OCR confidence), nothing is sent until the person reviews it.
+6. **Guard**: `pii.guard()` runs inside the only function that calls the AI (`analysis._call`). It detects again and refuses to send if anything is still uncertain. Re-explaining in another language goes through the same guard.
+7. Only masked **text** is sent, never the image. Evidence quotes come from the masked text. Real values stay in the browser session only, so the "show me how" steps can reveal them if asked.
+
+## Trust features
+
+- Every answer is tagged *From the letter*, *Explained*, *General advice* or *Not stated in the letter*. Each tag is checked against the letter text, and **Show in letter** highlights the sentence.
+- Anything the AI says that the letter doesn't support, such as an amount that isn't in the letter, goes under *Needs checking*.
+- A deadline is only "confirmed" when its words are in the letter and parse to the same date.
+- Scam check: local rules (OTP requests, odd payment methods, short links, urgency, gov-sounding sender with a non-gov link) are combined with the AI's view, and the more serious level wins. The app never says a letter is "definitely genuine".
+
+## Project layout
+
+```
+app.py                navigation + page shell
+views/                one file per page (welcome, dashboard, upload, analysis, plan, guide, calendar, family, shared, settings)
+letterlens/           ocr, pii, analysis, evidence, safety, deadlines, guides, family, storage, i18n, ui
+samples/              sample letters (made by make_samples.py; all names and numbers are fake)
+tests/                pytest suite
+```
+
+## Tests
 
 ```bash
-python3 test_lens.py
+python -m pytest -q tests
 ```
 
-## Files
+## Not done yet
 
-| File | What it does |
-|---|---|
-| `app.py` | The phone-friendly web page, with screen text in 4 languages |
-| `lens.py` | Reads the photo with Claude and runs the safety checks |
-| `samples/` | Two made-up SAMPLE letters: a normal reminder and a scam |
-| `make_samples.py` | Draws the sample letters |
-| `test_lens.py` | Offline tests for the safety checks |
-
-## Choosing the model
-
-Letter Lens uses **Claude Sonnet 5.5 at medium effort** by default. To try another model, add these to
-Streamlit secrets (or set them as environment variables). No code change needed:
-
-```toml
-LETTER_LENS_MODEL = "claude-sonnet-5-5"   # or "claude-opus-5-5", "claude-haiku-5-5"
-LETTER_LENS_EFFORT = "medium"             # or "low", "high"
-```
-
-The bottom of each result shows "Read by ..." with the model that answered. Re-run the accuracy
-test after changing models.
-
-## Before testing with users
-
-- Ask a native speaker to check the Chinese, Malay and Tamil screen text in `app.py`, and some explanations.
-- Cover NRIC and addresses on real letters you collect for testing.
+- Automatic SMS/WhatsApp reminders need a messaging service. For now, reminders are calendar (.ics) alarms plus WhatsApp share links.
+- No voice commands. Read-aloud uses the phone's own voices, and Tamil and Malay voices depend on the device.
+- Translations need checking by native speakers.
+- OCR is weaker on blurry photos and on Chinese and Tamil handwriting or small print. The review step is the safety net.
+- Not legal or financial advice. Always check with the organisation using the contact details printed on the letter.
