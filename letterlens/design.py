@@ -1,4 +1,6 @@
-"""Shared page layout and Bloub states, derived from bloub-default-cycle.mp4."""
+"""Shared page layout and the Bloub envelope mascot."""
+import base64
+import functools
 from pathlib import Path
 
 import streamlit as st
@@ -6,13 +8,38 @@ import streamlit as st
 from . import ui
 
 
+# Bloub as a letter: an orange envelope with two eyes. It starts closed, the flap
+# swings open and the page slides up a little. Drawn in SVG (sharp, tiny, no video),
+# animated in style.css. Layers, back to front: open flap, back, page, pocket, closed flap.
+# "Opening" = the closed flap folds down to nothing, then the open flap unfolds upward.
+ENVELOPE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="_STATE_"><style><![CDATA[_CSS_]]></style>
+<defs><linearGradient id="ll-env" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFB46B"/><stop offset=".55" stop-color="#FF8A4C"/><stop offset="1" stop-color="#E8523A"/></linearGradient></defs>
+<ellipse class="env-shadow" cx="100" cy="182" rx="58" ry="7"/>
+<g class="env">
+<path class="env-open" d="M34 84 L100 34 L166 84 Z" fill="#E9793E"/>
+<rect x="30" y="80" width="140" height="92" rx="14" fill="#E4683A"/>
+<g class="env-page"><rect x="46" y="58" width="108" height="96" rx="8" fill="#FBF8F1"/>
+<g stroke="#D9D2C4" stroke-width="5" stroke-linecap="round"><path d="M60 76h56M124 76h16M60 92h36M104 92h36M60 108h50"/></g></g>
+<path d="M30 92 L100 136 L170 92 V158 Q170 172 156 172 H44 Q30 172 30 158 Z" fill="url(#ll-env)"/>
+<path class="env-closed" d="M32 82 Q30 80 34 80 H166 Q170 80 168 82 L106 132 Q100 137 94 132 Z" fill="#FFB774"/>
+<g class="env-eyes" fill="#fff"><rect x="78" y="141" width="9" height="19" rx="4.5" transform="rotate(20 82 150)"/>
+<rect x="100" y="141" width="9" height="19" rx="4.5" transform="rotate(20 104 150)"/></g>
+</g></svg>"""
+
+
+@functools.cache
+def _envelope_uri(state: str) -> str:
+    css = (Path(__file__).with_name("envelope.css")).read_text(encoding="utf8")
+    svg = ENVELOPE.replace("_STATE_", "_" + state).replace("_CSS_", css)
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
 def bot(state="hello"):
-    # Static files are cached by the browser instead of resending footage on widget reruns.
+    """The mascot. state: hello / focus / bounce / notice / think / orbit / still."""
     if st.session_state.get("reduced", False):
         state = "still"
-    return (f'<picture class="bloub bloub-{state}">'
-            '<source media="(prefers-reduced-motion: reduce)" srcset="./app/static/still.webp">'
-            f'<img alt="" width="232" height="232" src="./app/static/{state}.webp"></picture>')
+    return f'<span class="bloub bloub-{state}"><img alt="" src="{_envelope_uri(state)}"></span>'
 
 
 def heading(title, subtitle="", state="hello"):

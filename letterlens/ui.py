@@ -381,14 +381,17 @@ def speech_rate() -> float:
 
 
 def setting_pills(label: str, options: list, current, field: str, key: str, fmt) -> None:
-    """Pill choice synced from the saved setting every run; a tap saves via callback (one rerun)."""
-    if st.session_state.get(key) != current:
-        st.session_state[key] = current
+    """Pill choice synced from the saved setting every run; a tap saves via callback (one rerun).
+    The widget holds the shown labels (not codes), so it also works in Streamlit's test tool."""
+    labels = [fmt(o) for o in options]
+    if st.session_state.get(key) != fmt(current):
+        st.session_state[key] = fmt(current)
 
     def changed():
-        save_settings(**{field: st.session_state[key]})
-    st.radio(label, options, format_func=fmt, horizontal=True, key=key,
-             label_visibility="collapsed", on_change=changed)
+        picked = st.session_state.get(key)
+        if picked in labels:
+            save_settings(**{field: options[labels.index(picked)]})
+    st.radio(label, labels, horizontal=True, key=key, label_visibility="collapsed", on_change=changed)
 
 
 def read_aloud(text: str, voice_lang: str | None = None) -> None:
@@ -467,20 +470,10 @@ def category(cat: str) -> str:
     return t(f"cat_{cat}")
 
 
-def _lang_changed(key: str) -> None:
-    choice = st.session_state.get(key)
-    if choice and choice != lang():
-        save_settings(lang=choice)
-
-
 def lang_switch(key: str = "lang_pick") -> None:
     """Language pills. The saved setting is the single source of truth: the pill is
     re-synced from it every run, and a tap saves through a callback (one rerun, no flip-back)."""
-    codes = list(LANG_LABELS)
-    if st.session_state.get(key) != lang():
-        st.session_state[key] = lang()
-    st.radio(t("lang_label"), codes, format_func=LANG_LABELS.get, horizontal=True, key=key,
-             label_visibility="collapsed", on_change=_lang_changed, args=(key,))
+    setting_pills(t("lang_label"), list(LANG_LABELS), lang(), "lang", key, LANG_LABELS.get)
 
 
 def ai_ready() -> bool:

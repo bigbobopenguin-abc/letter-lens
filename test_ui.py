@@ -33,9 +33,14 @@ class LetterFlow(unittest.TestCase):
         self.app.button(key=key).click().run()
         self.assertFalse(self.app.exception)
 
+    def open_settings(self):
+        self.app.switch_page("views/settings.py").run()
+        self.assertFalse(self.app.exception)
+
     def test_logout(self):
         self.press("demo")
         previous = self.app.session_state["space"]
+        self.open_settings()
         self.press("logout")
         self.assertFalse(self.app.session_state["started"])
         self.assertNotEqual(previous, self.app.session_state["space"])
@@ -43,21 +48,23 @@ class LetterFlow(unittest.TestCase):
         self.assertEqual(self.app.text_input[0].value, "")
 
     def test_personal_settings(self):
-        self.app.text_input(key="name_field").set_value("Maya").run()
-        self.app.toggle(key="reduce_motion").set_value(True).run()
-        self.press("demo")
+        self.open_settings()
+        self.app.text_input(key="settings_name").set_value("Maya").run()
+        self.app.toggle(key="settings_motion").set_value(True).run()
         self.assertEqual(self.app.session_state["display_name"], "Maya")
         self.assertTrue(self.app.session_state["reduced"])
         self.assertTrue(self.app.session_state["started"])
 
     def test_languages_and_scale(self):
-        self.app.radio(key="size_0").set_value("Extra large").run()
-        for label, code in ui.LANG_LABELS.items():
-            self.app.radio(key="language").set_value(code).run()
+        self.open_settings()
+        self.app.radio(key="size_pick").set_value("Extra large").run()
+        for code, label in ui.LANG_LABELS.items():
+            self.app.radio(key="lang_settings").set_value(label).run()
             self.assertFalse(self.app.exception)
             saved = storage.get_settings(self.app.session_state["space"])
-            self.assertEqual(saved["lang"], label)
+            self.assertEqual(saved["lang"], code)
             self.assertEqual(saved["size"], "xl")
+            self.assertEqual(self.app.session_state["settings"]["lang"], code)
 
     def test_sample_and_plan(self):
         self.press("demo")

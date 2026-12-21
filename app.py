@@ -80,10 +80,6 @@ def change():
     ui.save_settings(lang=list(LANG_LABELS)[UI.index(s.language)])
 
 
-def resize(key, choices):
-    ui.save_settings(size=SIZES[choices.index(s[key])])
-
-
 def save_name():
     s.display_name = s.name_field.strip()
     preferences.remember()
@@ -113,26 +109,6 @@ def welcome():
                   key="begin", width="stretch", on_click=begin)
 
 
-def settings():
-    with st.container(key="preferences"):
-        profile()
-        key = f"size_{s.lang}"
-        st.radio(t["size"], t["sizes"], index=s.scale, key=key,
-                 on_change=resize, args=(key, t["sizes"]), horizontal=True)
-        st.toggle(t["motion"], value=s.reduced, key="reduce_motion", on_change=motion_changed)
-        st.page_link(PAGES["about"], label=ui.t("w_how"), icon=":material/help:",
-                     query_params=ui.nav_params())
-        st.page_link(PAGES["settings"], label=ui.t("s_voice") + " · " + ui.t("s_notify") + " · " + ui.t("s_privacy"), icon=":material/tune:",
-                     query_params=ui.nav_params())
-        st.button(t["logout"], icon=":material/logout:", key="logout", width="stretch",
-                  on_click=preferences.logout)
-
-
-def motion_changed():
-    s.reduced = s.reduce_motion
-    preferences.remember()
-
-
 setup = s.started and (s.get("ob_step") is not None or s.settings.get("setup_done") is False)
 if setup and s.get("ob_step") == 0:
     s.started = False
@@ -143,8 +119,10 @@ with st.container(horizontal=True, horizontal_alignment="distribute",
     with st.container(width="content"):
         design.brand()
     if s.started and not setup:
-        with st.popover(t["settings"], icon=":material/menu:", key=f"menu_{page.url_path}"):
-            settings()
+        # A full Settings page (no pop-up menu): bigger, and everything is explained there.
+        with st.container(width="content", key="settings_link" + ("_on" if page is PAGES["settings"] else "")):
+            st.page_link(PAGES["settings"], label=t["settings"], icon=":material/settings:",
+                         query_params=ui.nav_params())
 
 if s.get("storage_error"):
     st.warning(t["storage_error"])

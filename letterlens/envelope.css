@@ -1,0 +1,37 @@
+/* Animation for the envelope mascot. Embedded into the SVG by design.py
+   (Streamlit strips inline <svg>, so the drawing travels as an image). */
+.env-shadow{fill:#6b3a1f;opacity:.12}
+:is(.env,.env-open,.env-closed,.env-page,.env-eyes){transform-box:fill-box}
+.env{transform-origin:50% 100%}
+.env-closed{transform-origin:50% 0}          /* folds down onto the fold line */
+.env-open{transform-origin:50% 100%;transform:scaleY(0)}  /* unfolds upward */
+.env-page{transform:translateY(34px);opacity:0}  /* tucked inside, hidden until the flap opens */
+.env-eyes{transform-origin:50% 50%}
+/* open once: flap folds (0.45s), flap rises (0.35s), page slides out a little */
+.env-closed{animation:env-fold .45s .5s ease-in forwards}
+.env-open{animation:env-unfold .35s .95s ease-out forwards}
+.env-page{animation:env-rise .7s 1.15s cubic-bezier(.2,.9,.25,1.2) forwards}
+.env-eyes{animation:env-blink 4.5s 2.2s infinite}
+/* moods after opening */
+._hello .env{animation:env-wave 2.6s 2s ease-in-out infinite}
+:is(._bounce,._focus) .env{animation:env-hop 1.8s 1.9s ease-in-out infinite}
+._notice .env{animation:env-shake 3s 1.9s ease-in-out infinite}
+._think .env-page{animation:env-rise .7s 1.15s cubic-bezier(.2,.9,.25,1.2) forwards,env-read 1.6s 2s ease-in-out infinite}
+._think .env-eyes{animation:env-look 2.4s 1.8s ease-in-out infinite}
+/* still: already open, page out, nothing moves */
+._still .env-closed{animation:none;transform:scaleY(0)}
+._still .env-open{animation:none;transform:none}
+._still .env-page{animation:none;transform:translateY(-10px);opacity:1}
+._still :is(.env,.env-eyes){animation:none}
+@keyframes env-fold{to{transform:scaleY(0)}}
+@keyframes env-unfold{from{transform:scaleY(0)}to{transform:none}}
+@keyframes env-rise{from{transform:translateY(34px);opacity:0}25%{opacity:1}to{transform:translateY(-10px);opacity:1}}
+@keyframes env-read{0%,100%{transform:translateY(-10px)}50%{transform:translateY(-18px)}}
+@keyframes env-blink{0%,92%,100%{transform:none}95%{transform:scaleY(.15)}}
+@keyframes env-look{0%,100%{transform:none}30%{transform:translateX(-6px)}65%{transform:translateX(6px)}}
+@keyframes env-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes env-hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
+@keyframes env-shake{0%,70%,100%{transform:none}75%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}85%{transform:rotate(-4deg)}90%{transform:rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){
+  .env-closed{transform:scaleY(0)!important}.env-open{transform:none!important}.env-page{transform:translateY(-10px)!important;opacity:1!important}
+}

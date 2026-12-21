@@ -30,3 +30,13 @@ def test_guides_have_all_languages():
     for g in guides.GUIDES.values():
         for s in g["steps"]:
             assert set(s["title"]) == set(s["text"]) == {"en", "zh", "ms", "ta"}
+
+
+def test_envelope_mascot_is_valid_svg_for_every_state():
+    """Streamlit strips inline <svg>, so the mascot ships as an image; a broken one shows as a broken icon."""
+    import base64
+    import xml.dom.minidom
+    from letterlens import design
+    for state in ("hello", "focus", "bounce", "notice", "think", "orbit", "still"):
+        uri = design._envelope_uri(state)
+        xml.dom.minidom.parseString(base64.b64decode(uri.split(",", 1)[1]))

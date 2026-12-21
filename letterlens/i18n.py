@@ -448,6 +448,20 @@ S = {
                 "குறிப்பு: உலாவி மெனுவில் “முகப்புத் திரையில் சேர்” என்பதை அழுத்தினால் தொலைபேசியில் Letter Lens குறி வரும்."),
     "ob_done": ("✅ Start using Letter Lens", "✅ 开始使用 Letter Lens", "✅ Mula guna Letter Lens", "✅ Letter Lens-ஐப் பயன்படுத்தத் தொடங்கு"),
     "ob_redo": ("Go through first-time setup again", "重新进行首次设置", "Ulang tetapan kali pertama", "முதல் அமைப்பை மீண்டும் செய்"),
+    # settings page sections
+    "s_you": ("You and your screen", "您和屏幕显示", "Anda dan paparan", "நீங்களும் திரையும்"),
+    "s_voice_d": ("Letter Lens can read explanations out loud. Choose a speed, then tap Read aloud to try it.",
+                  "Letter Lens 可以把解释读出来。选一个速度，再按“朗读”试听。",
+                  "Letter Lens boleh membaca penjelasan dengan kuat. Pilih kelajuan, kemudian tekan Baca untuk mencuba.",
+                  "Letter Lens விளக்கங்களை உரக்கப் படிக்கும். ஒரு வேகத்தைத் தேர்ந்து, முயற்சிக்க 'படி' அழுத்தவும்."),
+    "s_motion_d": ("Turn this on if moving pictures are distracting.", "如果动画让您分心，请打开这个。", "Hidupkan jika gambar bergerak mengganggu.", "அசையும் படங்கள் கவனத்தைச் சிதறடித்தால் இதை இயக்கவும்."),
+    "s_help": ("Help", "帮助", "Bantuan", "உதவி"),
+    "s_help_d": ("New to Letter Lens? See what it does, step by step.", "第一次用 Letter Lens？一步步看看它能做什么。", "Baru guna Letter Lens? Lihat apa yang ia buat, langkah demi langkah.", "Letter Lens புதிதா? அது என்ன செய்கிறது என்று படிப்படியாகப் பாருங்கள்."),
+    "s_how_btn": ("📖 How Letter Lens works", "📖 Letter Lens 怎么用", "📖 Cara Letter Lens berfungsi", "📖 Letter Lens எப்படி வேலை செய்கிறது"),
+    "s_logout_d": ("Logging out makes this browser forget your name and display settings. Your letters stay safe in your private link.",
+                   "退出登录后，这个浏览器会忘记您的名字和显示设置。您的信件仍保存在私人链接里。",
+                   "Log keluar membuatkan pelayar ini lupa nama dan tetapan paparan anda. Surat anda kekal dalam pautan peribadi anda.",
+                   "வெளியேறினால் இந்த உலாவி உங்கள் பெயரையும் திரை அமைப்புகளையும் மறந்துவிடும். உங்கள் கடிதங்கள் தனிப்பட்ட இணைப்பில் பாதுகாப்பாக இருக்கும்."),
 }
 
 
