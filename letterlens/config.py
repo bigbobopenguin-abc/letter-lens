@@ -15,7 +15,19 @@ DATA_DIR = Path(os.environ.get("LETTER_LENS_DATA", Path(__file__).resolve().pare
 
 # Online database so letters survive app restarts (e.g. Supabase's "Session pooler" URI).
 # Unset: a local SQLite file in DATA_DIR. Put the URL in Secrets, never in the code.
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+def _secret(name: str) -> str:
+    """Environment first; then Streamlit's Secrets box (in case it wasn't copied to the environment)."""
+    value = os.environ.get(name, "")
+    if not value:
+        try:
+            import streamlit as st
+            value = str(st.secrets.get(name, ""))
+        except Exception:   # no secrets file (local runs, tests)
+            value = ""
+    return value.strip().strip('"').strip()
+
+
+DATABASE_URL = _secret("DATABASE_URL")
 
 MAX_PAGES = 6
 SHARE_DAYS = 30  # family share links stop working after this many days

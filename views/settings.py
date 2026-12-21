@@ -69,6 +69,7 @@ with right:
 
     with ui.card("s_ai", t("s_about_ai")):
         st.markdown(t("s_ai_on", model=config.MODEL) if ui.ai_ready() else t("s_ai_off"))
+        st.markdown(t("s_store_online") if storage.backend() == "postgres" else t("s_store_local"))
 
 ui.section(t("s_privacy"))
 with ui.card("s_privacy"):

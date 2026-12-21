@@ -8,7 +8,7 @@ from pathlib import Path
 import streamlit as st
 import preferences
 from words import COPY
-from letterlens.i18n import LANG_LABELS
+from letterlens.i18n import LANG_LABELS, tr
 from reading import reading_scene
 
 from letterlens import design, onboarding, storage, ui
@@ -57,7 +57,12 @@ preferences.sync()
 # The private space stays in the bookmark, never in the display preferences.
 requested = st.query_params.get("space")
 if not s.get("space") or (requested and requested != s.space):
-    space = storage.ensure_space(requested)
+    try:
+        space = storage.ensure_space(requested)
+    except Exception as err:   # online database unreachable: say so kindly, never show the link
+        print(f"Database unavailable: {type(err).__name__}", flush=True)
+        st.error(tr("db_down", list(LANG_LABELS)[s.lang]))
+        st.stop()
     for key in ("letter", "pending", "local_only", "draft", "animation", "auto_sent"):
         s.pop(key, None)
     s.space, s.settings, s.unmask = space, storage.get_settings(space), {}
