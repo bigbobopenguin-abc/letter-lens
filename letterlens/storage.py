@@ -24,7 +24,7 @@ CREATE INDEX IF NOT EXISTS letters_space ON letters(space);
 CREATE INDEX IF NOT EXISTS shares_space ON shares(space);
 """
 
-DEFAULT_SETTINGS = {"lang": "en", "size": "large", "rate": 0.85, "remind_days": 3, "family_alerts": True}
+DEFAULT_SETTINGS = {"lang": "en", "size": "large", "speed": "normal", "remind_days": 3, "family_alerts": True}
 
 
 @contextmanager

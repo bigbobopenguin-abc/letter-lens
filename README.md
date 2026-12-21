@@ -14,6 +14,8 @@ sudo apt install tesseract-ocr tesseract-ocr-chi-sim tesseract-ocr-msa tesseract
 streamlit run app.py
 ```
 
+The first visit opens a short setup (language, text size, reading speed, save your private link), which can be redone from Settings.
+
 Without an `ANTHROPIC_API_KEY`, the app runs in **demo mode**. The three sample letters show ready-made, clearly labelled example results. Your own letters are still read and masked locally, but they are not explained.
 
 Settings (environment variables or Streamlit Cloud *Secrets*):

@@ -2,8 +2,13 @@
 
 import streamlit as st
 
-from letterlens import storage, ui
+from letterlens import onboarding, storage, ui
 from letterlens.ui import e, t
+
+# First visit: a short, big-button setup before anything else.
+if onboarding.needed():
+    onboarding.show()
+    st.stop()
 
 # People who already have letters go straight to their dashboard.
 if storage.list_letters(ui.space()) and not st.session_state.get("stay_welcome"):

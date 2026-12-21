@@ -47,6 +47,16 @@ def save_settings(**changes) -> None:
     storage.save_settings(space(), st.session_state["settings"])
 
 
+def private_link() -> str:
+    """The household's own link (opens their letters). Empty if the URL is unknown."""
+    try:
+        from urllib.parse import urlsplit
+        u = urlsplit(st.context.url)
+        return f"{u.scheme}://{u.netloc}/home?space={space()}"
+    except Exception:
+        return ""
+
+
 def nav_params(**extra) -> dict:
     return {"space": space(), **extra}
 
@@ -105,6 +115,8 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif !important; letter-spacing: -
 .ll-h1 { font-family:Fraunces,Georgia,serif; font-weight:600; font-size:clamp(1.55em, 5.5vw, 2.4em); line-height:1.12; margin:.1em 0 .3em; color:var(--ink); }
 
 /* nav pills: one row you can swipe sideways */
+.st-key-onboard_wrap { max-width:640px; margin:0 auto; width:100%; }
+.st-key-onboard_wrap .stButton button { min-height:60px; font-size:1.05em; }
 div.st-key-nav_bar { flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; }
 div.st-key-nav_bar::-webkit-scrollbar { display:none; }
 div.st-key-nav_bar > div { flex:none !important; width:auto !important; }
@@ -348,11 +360,37 @@ def js(value) -> str:
     return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
+SPEEDS = {"slow": 0.6, "normal": 0.9, "fast": 1.25}   # far enough apart to hear; some voices round small changes
+
+
+def speed() -> str:
+    s = settings()
+    if s.get("speed") in SPEEDS:
+        return s["speed"]
+    old = s.get("rate")   # settings saved before v2.1 stored a number
+    return "slow" if old and old < 0.8 else "fast" if old and old >= 1.0 else "normal"
+
+
+def speech_rate() -> float:
+    return SPEEDS[speed()]
+
+
+def setting_pills(label: str, options: list, current, field: str, key: str, fmt) -> None:
+    """Pill choice synced from the saved setting every run; a tap saves via callback (one rerun)."""
+    if st.session_state.get(key) != current:
+        st.session_state[key] = current
+
+    def changed():
+        save_settings(**{field: st.session_state[key]})
+    st.radio(label, options, format_func=fmt, horizontal=True, key=key,
+             label_visibility="collapsed", on_change=changed)
+
+
 def read_aloud(text: str, voice_lang: str | None = None) -> None:
     voice_lang = voice_lang or lang()
     words = {k: t(k) for k in ("listen", "pause", "resume", "stop", "novoice")}
     page = (SPEECH_JS.replace("__TEXT__", js(text)).replace("__LANGS__", js(SPEECH_VOICES[voice_lang]))
-            .replace("__WORDS__", js(words)).replace("__RATE__", js(float(settings().get("rate", 0.85)))))
+            .replace("__WORDS__", js(words)).replace("__RATE__", js(speech_rate())))
     st.iframe(page, height=80)
 
 

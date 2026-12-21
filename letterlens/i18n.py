@@ -428,6 +428,26 @@ S = {
     "s_delete_d": ("This deletes every letter, family helper and share link. It cannot be undone.", "这会删除所有信件、家人帮手和分享链接，无法恢复。", "Ini memadam semua surat, pembantu keluarga dan pautan kongsi. Tidak boleh dibatalkan.", "இது எல்லாக் கடிதங்கள், உதவியாளர்கள், பகிர்வு இணைப்புகளை நீக்கும். திரும்பப் பெற முடியாது."),
     "s_delete_confirm": ("Yes, delete everything", "是的，全部删除", "Ya, padam semua", "ஆம், அனைத்தையும் நீக்கு"),
     "s_deleted": ("All your letters were deleted.", "您的所有信件已删除。", "Semua surat anda telah dipadam.", "உங்கள் எல்லாக் கடிதங்களும் நீக்கப்பட்டன."),
+    # first-time setup
+    "ob_step": ("Step {n} of 4", "第 {n} 步，共 4 步", "Langkah {n} daripada 4", "படி {n} / 4"),
+    "ob_size_t": ("How big should the words be?", "字要多大？", "Berapa besar tulisan?", "எழுத்துகள் எவ்வளவு பெரியதாக இருக்க வேண்டும்?"),
+    "ob_size_preview": ("This is how your letters will look.", "您的信件会这样显示。", "Beginilah surat anda akan kelihatan.", "உங்கள் கடிதங்கள் இப்படித் தெரியும்."),
+    "ob_speed_t": ("How fast should Letter Lens read aloud?", "朗读要多快？", "Berapa laju Letter Lens membaca?", "Letter Lens எவ்வளவு வேகமாகப் படிக்க வேண்டும்?"),
+    "ob_speed_d": ("Pick a speed, then tap Read aloud to hear it.", "选一个速度，再按“朗读”试听。", "Pilih kelajuan, kemudian tekan Baca untuk mendengar.", "ஒரு வேகத்தைத் தேர்ந்து, கேட்க 'படி' பொத்தானை அழுத்தவும்."),
+    "ob_link_t": ("Save your private link", "保存您的私人链接", "Simpan pautan peribadi anda", "உங்கள் தனிப்பட்ட இணைப்பைச் சேமிக்கவும்"),
+    "ob_link_d": ("This link opens your letters. Save it now so you can come back later. Keep it private: anyone with it can see your letters.",
+                  "这个链接可以打开您的信件。现在保存，以后才能回来。请保密：有这个链接的人都能看到您的信件。",
+                  "Pautan ini membuka surat anda. Simpan sekarang supaya anda boleh kembali nanti. Rahsiakan: sesiapa yang ada pautan ini boleh melihat surat anda.",
+                  "இந்த இணைப்பு உங்கள் கடிதங்களைத் திறக்கும். பின்னர் திரும்ப வர இப்போதே சேமிக்கவும். இதை ரகசியமாக வைத்திருங்கள்: இது உள்ள எவரும் உங்கள் கடிதங்களைப் பார்க்கலாம்."),
+    "ob_copy": ("Tap the copy icon at the right of the link to copy it.", "按链接右边的复制图标即可复制。", "Tekan ikon salin di sebelah kanan pautan untuk menyalin.", "நகலெடுக்க இணைப்பின் வலப்பக்கமுள்ள நகல் குறியை அழுத்தவும்."),
+    "ob_wa": ("💬 Send to myself on WhatsApp", "💬 用 WhatsApp 发给自己", "💬 Hantar kepada diri sendiri di WhatsApp", "💬 WhatsApp-இல் எனக்கே அனுப்பு"),
+    "ob_wa_msg": ("My Letter Lens link (keep private): {link}", "我的 Letter Lens 链接（请保密）：{link}", "Pautan Letter Lens saya (rahsia): {link}", "என் Letter Lens இணைப்பு (ரகசியம்): {link}"),
+    "ob_home": ("Tip: in your browser menu, tap “Add to Home screen” to get a Letter Lens icon on your phone.",
+                "小贴士：在浏览器菜单里按“添加到主屏幕”，手机上就会有 Letter Lens 图标。",
+                "Petua: dalam menu pelayar, tekan “Tambah ke Skrin Utama” untuk dapatkan ikon Letter Lens di telefon.",
+                "குறிப்பு: உலாவி மெனுவில் “முகப்புத் திரையில் சேர்” என்பதை அழுத்தினால் தொலைபேசியில் Letter Lens குறி வரும்."),
+    "ob_done": ("✅ Start using Letter Lens", "✅ 开始使用 Letter Lens", "✅ Mula guna Letter Lens", "✅ Letter Lens-ஐப் பயன்படுத்தத் தொடங்கு"),
+    "ob_redo": ("Go through first-time setup again", "重新进行首次设置", "Ulang tetapan kali pertama", "முதல் அமைப்பை மீண்டும் செய்"),
 }
 
 

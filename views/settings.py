@@ -14,19 +14,11 @@ with left:
     with ui.card("s_lang", t("s_lang")):
         ui.lang_switch("lang_settings")
     with ui.card("s_size", t("s_size")):
-        sizes = ["normal", "large", "xl"]
-        size = st.radio(t("s_size"), sizes, index=sizes.index(s["size"]), format_func=lambda k: t("size_" + k),
-                        horizontal=True, label_visibility="collapsed", key="size_pick")
-        if size != s["size"]:
-            ui.save_settings(size=size)
-            st.rerun()
+        ui.setting_pills(t("s_size"), ["normal", "large", "xl"], s["size"], "size", "size_pick",
+                         lambda k: t("size_" + k))
     with ui.card("s_voice", t("s_voice")):
-        rates = {0.7: t("speed_slow"), 0.85: t("speed_normal"), 1.0: t("speed_fast")}
-        rate = st.radio(t("s_voice"), list(rates), index=list(rates).index(s["rate"]) if s["rate"] in rates else 1,
-                        format_func=rates.get, horizontal=True, label_visibility="collapsed", key="rate_pick")
-        if rate != s["rate"]:
-            ui.save_settings(rate=rate)
-            st.rerun()
+        ui.setting_pills(t("s_voice"), list(ui.SPEEDS), ui.speed(), "speed", "speed_pick",
+                         lambda k: t({"slow": "speed_slow", "normal": "speed_normal", "fast": "speed_fast"}[k]))
         ui.read_aloud(t("s_voice_test"))
 with right:
     with ui.card("s_notify", t("s_notify")):
@@ -42,12 +34,12 @@ ui.section(t("s_privacy"))
 with ui.card("s_privacy"):
     st.markdown(f"**{t('s_link')}**")
     st.caption(t("s_link_d"))
-    try:
-        from urllib.parse import urlsplit
-        u = urlsplit(st.context.url)
-        st.code(f"{u.scheme}://{u.netloc}/home?space={ui.space()}", language=None)
-    except Exception:
-        pass
+    if ui.private_link():
+        st.code(ui.private_link(), language=None)
+    if st.button(t("ob_redo")):
+        ui.save_settings(setup_done=False)
+        st.session_state["ob_step"] = 0
+        ui.go("welcome")
     st.markdown(t("s_privacy_list"))
     with st.expander("🗑️ " + t("s_delete_all")):
         st.markdown(t("s_delete_d"))

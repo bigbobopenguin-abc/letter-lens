@@ -44,9 +44,15 @@ if st.query_params.get("space") != space:
 ui.inject_css()
 
 # ---- top bar: brand, language, navigation
+# During first-time setup only the logo shows, so there is one thing to do on screen.
+from letterlens import onboarding
+setup = page == PAGES["welcome"] and onboarding.needed()
 top_l, top_r = st.columns([1, 2], vertical_alignment="center")
 with top_l:
     st.markdown('<div class="ll-brand"><div class="ll-logo">🔍</div>Letter Lens</div>', unsafe_allow_html=True)
+if setup:
+    page.run()
+    st.stop()
 with top_r:
     ui.lang_switch("lang_top")
 
