@@ -11,7 +11,6 @@
 .env-closed{animation:env-fold .45s .5s ease-in forwards}
 .env-open{animation:env-unfold .35s .95s ease-out forwards}
 .env-page{animation:env-rise .7s 1.15s cubic-bezier(.2,.9,.25,1.2) forwards}
-.env-eyes{animation:env-blink 4.5s 2.2s infinite}
 /* moods after opening */
 ._hello .env{animation:env-wave 2.6s 2s ease-in-out infinite}
 :is(._bounce,._focus) .env{animation:env-hop 1.8s 1.9s ease-in-out infinite}
@@ -27,11 +26,30 @@
 @keyframes env-unfold{from{transform:scaleY(0)}to{transform:none}}
 @keyframes env-rise{from{transform:translateY(34px);opacity:0}25%{opacity:1}to{transform:translateY(-10px);opacity:1}}
 @keyframes env-read{0%,100%{transform:translateY(-10px)}50%{transform:translateY(-18px)}}
-@keyframes env-blink{0%,92%,100%{transform:none}95%{transform:scaleY(.15)}}
 @keyframes env-look{0%,100%{transform:none}30%{transform:translateX(-6px)}65%{transform:translateX(6px)}}
 @keyframes env-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 @keyframes env-hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
 @keyframes env-shake{0%,70%,100%{transform:none}75%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}85%{transform:rotate(-4deg)}90%{transform:rotate(3deg)}}
+/* face: tiny U smile, plus a quirky face now and then (16s loop after opening):
+   wink + tongue at ~5s, big happy grin at ~10s, little "oh" at ~14s */
+:is(.q-wink,.q-joy,.q-oh){opacity:0}
+.q-wink{animation:q-wink 16s 3s infinite}
+.q-joy{animation:q-joy 16s 3s infinite}
+.q-oh{animation:q-oh 16s 3s infinite}
+.eye-r{animation:q-eye-r 16s 3s infinite}
+.eye-l{animation:q-eye-l 16s 3s infinite}
+.m-u{animation:q-mouth 16s 3s infinite}
+@keyframes q-wink{0%,30%{opacity:0}30.5%,39%{opacity:1}39.5%,100%{opacity:0}}
+@keyframes q-joy{0%,62%{opacity:0}62.5%,72%{opacity:1}72.5%,100%{opacity:0}}
+@keyframes q-oh{0%,88%{opacity:0}88.5%,95%{opacity:1}95.5%,100%{opacity:0}}
+@keyframes q-eye-r{0%,30%{opacity:1}30.5%,39%{opacity:0}39.5%,62%{opacity:1}62.5%,72%{opacity:0}72.5%,100%{opacity:1}}
+@keyframes q-eye-l{0%,62%{opacity:1}62.5%,72%{opacity:0}72.5%,100%{opacity:1}}
+@keyframes q-mouth{0%,30%{opacity:1}30.5%,39%{opacity:0}39.5%,62%{opacity:1}62.5%,72%{opacity:0}72.5%,88%{opacity:1}88.5%,95%{opacity:0}95.5%,100%{opacity:1}}
+/* blink: a single blink, then later a quick double blink */
+.env-eyes{animation:env-blink 7s 2.2s infinite}
+@keyframes env-blink{0%,44%,48%,84%,87.5%,91.5%,100%{transform:none}46%,86%,89.5%{transform:scaleY(.12)}}
+._still :is(.q-wink,.q-joy,.q-oh,.eye-l,.eye-r,.m-u){animation:none}
 @media(prefers-reduced-motion:reduce){
+  :is(.q-wink,.q-joy,.q-oh,.eye-l,.eye-r,.m-u,.env-eyes){animation:none!important}
   .env-closed{transform:scaleY(0)!important}.env-open{transform:none!important}.env-page{transform:translateY(-10px)!important;opacity:1!important}
 }

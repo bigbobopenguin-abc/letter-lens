@@ -23,8 +23,15 @@ ENVELOPE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" clas
 <g stroke="#D9D2C4" stroke-width="5" stroke-linecap="round"><path d="M60 76h56M124 76h16M60 92h36M104 92h36M60 108h50"/></g></g>
 <path d="M30 92 L100 136 L170 92 V158 Q170 172 156 172 H44 Q30 172 30 158 Z" fill="url(#ll-env)"/>
 <path class="env-closed" d="M32 82 Q30 80 34 80 H166 Q170 80 168 82 L106 132 Q100 137 94 132 Z" fill="#FFB774"/>
-<g class="env-eyes" fill="#fff"><rect x="78" y="141" width="9" height="19" rx="4.5" transform="rotate(20 82 150)"/>
-<rect x="100" y="141" width="9" height="19" rx="4.5" transform="rotate(20 104 150)"/></g>
+<g class="env-eyes" fill="#fff"><rect class="eye-l" x="78" y="141" width="9" height="19" rx="4.5" transform="rotate(20 82 150)"/>
+<rect class="eye-r" x="100" y="141" width="9" height="19" rx="4.5" transform="rotate(20 104 150)"/>
+<g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path class="q-wink" d="M98 152 Q104 144 110 152"/>
+<path class="q-joy" d="M76 152 Q82 144 88 152 M98 152 Q104 144 110 152"/></g></g>
+<g class="env-mouth" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path class="m-u" d="M88 163 Q93 168.5 98 163"/>
+<g class="q-wink"><ellipse cx="95.5" cy="167" rx="3" ry="3.4" fill="#FF8FA3" stroke="none"/><path d="M87 163 Q93 169 99 163"/></g>
+<path class="q-joy" d="M86 161.5 H100 Q100 170 93 170 Q86 170 86 161.5 Z" fill="#8C3415"/>
+<ellipse class="q-oh" cx="93" cy="165" rx="3" ry="3.6"/></g>
 </g></svg>"""
 
 
