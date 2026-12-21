@@ -13,7 +13,7 @@ S = {
     "nav_home": ("Home", "首页", "Utama", "முகப்பு"),
     "nav_new": ("New letter", "新信件", "Surat baru", "புதிய கடிதம்"),
     "nav_letter": ("Explanation", "解释", "Penjelasan", "விளக்கம்"),
-    "nav_plan": ("To-do", "待办", "Tindakan", "செய்ய வேண்டியவை"),
+    "nav_plan": ("To-do", "待办", "Tindakan", "பணிகள்"),
     "nav_calendar": ("Calendar", "日历", "Kalendar", "நாட்காட்டி"),
     "nav_family": ("Family", "家人", "Keluarga", "குடும்பம்"),
     "nav_settings": ("Settings", "设置", "Tetapan", "அமைப்புகள்"),
