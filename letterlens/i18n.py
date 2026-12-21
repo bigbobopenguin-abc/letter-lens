@@ -420,10 +420,10 @@ S = {
                  "把这个链接加入书签或主屏幕，以后就能回到您的信件。拿到链接的人都能看到您的信件，请保密。",
                  "Tandai pautan ini atau tambah ke skrin utama untuk kembali ke surat anda. Sesiapa yang ada pautan ini boleh lihat surat anda, jadi rahsiakan.",
                  "உங்கள் கடிதங்களுக்குத் திரும்ப, இந்த இணைப்பைப் புக்மார்க் செய்யுங்கள் அல்லது முகப்புத் திரையில் சேர்க்கவும். இது உள்ள எவரும் உங்கள் கடிதங்களைப் பார்க்கலாம்; ரகசியமாக வைத்திருங்கள்."),
-    "s_privacy_list": ("- Photos are deleted right after the text is read.\n- Personal details are hidden before anything goes to the AI.\n- The hidden details are kept only in this browser session, never saved.\n- This browser remembers your name and display settings until you log out. Save your private link to return to your letters.",
-                       "- 读取文字后，照片立即删除。\n- 发送给 AI 之前，个人资料已被隐藏。\n- 被隐藏的资料只保存在这次浏览中，不会存档。\n- 浏览器会记住您的名字和显示设置，直到您退出登录。请保存私人链接以便再次查看信件。",
-                       "- Gambar dipadam sejurus teks dibaca.\n- Butiran peribadi disembunyikan sebelum dihantar kepada AI.\n- Butiran tersembunyi hanya dalam sesi pelayar ini, tidak disimpan.\n- Pelayar mengingati nama dan tetapan paparan sehingga anda log keluar. Simpan pautan peribadi untuk melihat surat anda semula.",
-                       "- உரை படித்தவுடன் படங்கள் நீக்கப்படும்.\n- AI-க்கு அனுப்பும் முன் தனிப்பட்ட விவரங்கள் மறைக்கப்படும்.\n- மறைக்கப்பட்ட விவரங்கள் இந்த உலாவி அமர்வில் மட்டுமே; சேமிக்கப்படாது.\n- வெளியேறும் வரை பெயரும் திரை அமைப்புகளும் உலாவியில் இருக்கும். மீண்டும் கடிதங்களைக் காண தனிப்பட்ட இணைப்பைச் சேமிக்கவும்."),
+    "s_privacy_list": ("- Photos are deleted right after the text is read.\n- Personal details are hidden before anything goes to the AI.\n- The hidden details are kept only in this browser session, never saved.\n- This browser remembers your name and display settings until you log out. Save your private link to return to your letters.\n- If your device has no voice for your language, Read aloud sends the explanation text (personal details already hidden) to Google's online voice to make the audio.",
+                       "- 读取文字后，照片立即删除。\n- 发送给 AI 之前，个人资料已被隐藏。\n- 被隐藏的资料只保存在这次浏览中，不会存档。\n- 浏览器会记住您的名字和显示设置，直到您退出登录。请保存私人链接以便再次查看信件。\n- 如果您的设备没有这种语言的语音，“朗读”会把解释文字（个人资料已隐藏）发给 Google 在线语音来生成声音。",
+                       "- Gambar dipadam sejurus teks dibaca.\n- Butiran peribadi disembunyikan sebelum dihantar kepada AI.\n- Butiran tersembunyi hanya dalam sesi pelayar ini, tidak disimpan.\n- Pelayar mengingati nama dan tetapan paparan sehingga anda log keluar. Simpan pautan peribadi untuk melihat surat anda semula.\n- Jika peranti anda tiada suara untuk bahasa anda, Bacakan menghantar teks penjelasan (butiran peribadi sudah disembunyikan) kepada suara dalam talian Google untuk menghasilkan audio.",
+                       "- உரை படித்தவுடன் படங்கள் நீக்கப்படும்.\n- AI-க்கு அனுப்பும் முன் தனிப்பட்ட விவரங்கள் மறைக்கப்படும்.\n- மறைக்கப்பட்ட விவரங்கள் இந்த உலாவி அமர்வில் மட்டுமே; சேமிக்கப்படாது.\n- வெளியேறும் வரை பெயரும் திரை அமைப்புகளும் உலாவியில் இருக்கும். மீண்டும் கடிதங்களைக் காண தனிப்பட்ட இணைப்பைச் சேமிக்கவும்.\n- உங்கள் சாதனத்தில் உங்கள் மொழிக்குக் குரல் இல்லையென்றால், ஒலியை உருவாக்க விளக்க உரை (தனிப்பட்ட விவரங்கள் ஏற்கனவே மறைக்கப்பட்டவை) Google இணையக் குரலுக்கு அனுப்பப்படும்."),
     "s_delete_all": ("Delete all my letters", "删除我的所有信件", "Padam semua surat saya", "என் எல்லாக் கடிதங்களையும் நீக்கு"),
     "s_delete_d": ("This deletes every letter, family helper and share link. It cannot be undone.", "这会删除所有信件、家人帮手和分享链接，无法恢复。", "Ini memadam semua surat, pembantu keluarga dan pautan kongsi. Tidak boleh dibatalkan.", "இது எல்லாக் கடிதங்கள், உதவியாளர்கள், பகிர்வு இணைப்புகளை நீக்கும். திரும்பப் பெற முடியாது."),
     "s_delete_confirm": ("Yes, delete everything", "是的，全部删除", "Ya, padam semua", "ஆம், அனைத்தையும் நீக்கு"),
@@ -470,6 +470,13 @@ S = {
     "ph_warning": ("Check", "检查", "Semak", "சரிபார்"), "ph_letter": ("Your letter", "您的信", "Surat anda", "உங்கள் கடிதம்"),
     "ph_done": ("Done", "完成", "Selesai", "முடிந்தது"), "ph_next": ("Next", "下一步", "Seterusnya", "அடுத்து"),
     "ph_address": ("Address", "网址", "Alamat web", "இணைய முகவரி"), "ph_approve": ("Approve", "批准", "Luluskan", "ஒப்புதல்"),
+    # online voice fallback
+    "fetching": ("Getting an online voice…", "正在获取在线语音……", "Mendapatkan suara dalam talian…", "இணையக் குரலைப் பெறுகிறது…"),
+    "online": ("Playing with Google's online voice (this device has no voice for this language).",
+               "正在用 Google 在线语音朗读（这部设备没有这种语言的语音）。",
+               "Dimainkan dengan suara dalam talian Google (peranti ini tiada suara untuk bahasa ini).",
+               "Google இணையக் குரலில் ஒலிக்கிறது (இந்தச் சாதனத்தில் இந்த மொழிக்குக் குரல் இல்லை)."),
+    "tap_again": ("Ready. Tap 🔊 again to listen.", "准备好了。再按 🔊 收听。", "Sedia. Tekan 🔊 sekali lagi untuk mendengar.", "தயார். கேட்க 🔊 மீண்டும் அழுத்தவும்."),
 }
 
 

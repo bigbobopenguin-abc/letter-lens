@@ -1,6 +1,7 @@
 """Shared screen pieces: theme, navigation, cards, evidence pop-up, read-aloud, phone mock-ups."""
 
 import html
+import hashlib
 import json
 from datetime import date
 
@@ -321,43 +322,99 @@ def doc_html(result: dict, page: dict) -> str:
 SPEECH_VOICES = {"en": ["en-sg", "en-gb", "en-us", "en"], "zh": ["zh-cn", "zh-sg", "zh"],
                  "ms": ["ms-my", "ms", "id-id", "id"], "ta": ["ta-in", "ta-sg", "ta-lk", "ta"]}
 
+SPEECH_HTML = """<div class="ra"><button class="play"></button><button class="pause s"></button>
+<button class="stop s"></button><p class="m"></p></div>"""
+
+SPEECH_CSS = """
+.ra{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.ra button{font:700 17px system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 18px;border-radius:999px;border:0;
+  cursor:pointer;margin:0 6px 6px 0;min-height:48px}
+.ra .play{background:#ffae74;color:#281c17;box-shadow:0 3px 9px #281c1722}
+.ra .s{background:#EFEAE0;color:#1F2421;display:none}
+.ra .m{font-size:15px;color:#752a17;margin:4px 0 0}
+.ra .m:empty{display:none}
+"""
+
+# Device voices first (nothing leaves the phone). If the device has no voice for the language,
+# ask the app for Google's online voice: the app makes the MP3 on the server and sends it back.
 SPEECH_JS = r"""
-<style>body{margin:0;padding:2px;background:transparent;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
-button{font:700 17px system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;margin:0 6px 6px 0}
-#play{background:#ffae74;color:#281c17;box-shadow:0 3px 9px #281c1722} .s{background:#EFEAE0;color:#1F2421;display:none}
-#m{font-size:15px;color:#752a17;background:#fff0e1;border-radius:8px;margin:4px 0 0}</style>
-<button id="play"></button><button id="pause" class="s"></button><button id="stop" class="s"></button><p id="m"></p>
-<script>
-const text = __TEXT__, langs = __LANGS__, words = __WORDS__, rate = __RATE__;
-const synth = window.speechSynthesis, play = document.getElementById('play'), pause = document.getElementById('pause'),
-      stop = document.getElementById('stop'), msg = document.getElementById('m');
-play.textContent = '🔊 ' + words.listen; pause.textContent = '⏸ ' + words.pause; stop.textContent = '⏹ ' + words.stop;
-function voices() { return new Promise(done => { const now = synth.getVoices(); if (now.length) return done(now);
-  synth.onvoiceschanged = () => done(synth.getVoices()); setTimeout(() => done(synth.getVoices()), 2000); }); }
-function pick(list) { const norm = v => v.lang.toLowerCase().replace('_', '-');
-  for (const want of langs) { const exact = list.find(v => norm(v) === want); if (exact) return exact;
-    const near = list.find(v => norm(v).split('-')[0] === want.split('-')[0]); if (near) return near; } return null; }
-function pieces(s) { const out = [];
-  for (const line of s.split(/\n+/)) {
-    const marked = line.replace(/([.!?])\s+/g, '$1\u0001').replace(/([。！？।])/g, '$1\u0001');
-    for (let part of marked.split('\u0001')) { part = part.trim();
-      while (part.length > 160) { let cut = Math.max(part.lastIndexOf(',', 160), part.lastIndexOf('，', 160), part.lastIndexOf(' ', 160));
-        if (cut < 40) cut = 160; out.push(part.slice(0, cut + 1)); part = part.slice(cut + 1).trim(); }
-      if (part) out.push(part); } } return out; }
-function idle() { pause.style.display = stop.style.display = 'none'; play.textContent = '🔊 ' + words.listen; }
-play.onclick = async () => {
-  if (!synth) { msg.textContent = words.novoice; return; }
-  if (synth.paused) { synth.resume(); play.textContent = '🔊 ' + words.listen; return; }
-  synth.cancel(); const voice = pick(await voices());
-  if (!voice) { msg.textContent = words.novoice; return; }
-  msg.textContent = ''; const parts = pieces(text);
-  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.voice = voice; u.lang = voice.lang; u.rate = rate;
-    if (i === parts.length - 1) u.onend = idle; synth.speak(u); });
-  pause.style.display = stop.style.display = 'inline-block';
-};
-pause.onclick = () => { synth.pause(); play.textContent = '▶ ' + words.resume; };
-stop.onclick = () => { synth.cancel(); idle(); };
-</script>"""
+export default function({ parentElement, data, setTriggerValue }) {
+  const root = parentElement, $ = c => root.querySelector('.' + c);
+  const play = $('play'), pause = $('pause'), stop = $('stop'), msg = $('m');
+  const { text, langs, words, rate, audio, online, failed } = data;
+  const synth = window.speechSynthesis;
+  const st = root.__ra || (root.__ra = { player: null, waiting: false });
+  const label = () => { play.textContent = '🔊 ' + words.listen; };
+  const idle = () => { pause.style.display = stop.style.display = 'none'; label(); };
+  label(); pause.textContent = '⏸ ' + words.pause; stop.textContent = '⏹ ' + words.stop;
+
+  function voices() { return new Promise(done => { if (!synth) return done([]); const now = synth.getVoices();
+    if (now.length) return done(now); synth.onvoiceschanged = () => done(synth.getVoices());
+    setTimeout(() => done(synth.getVoices()), 1500); }); }
+  function pick(list) { const norm = v => v.lang.toLowerCase().replace('_', '-');
+    for (const want of langs) { const exact = list.find(v => norm(v) === want); if (exact) return exact;
+      const near = list.find(v => norm(v).split('-')[0] === want.split('-')[0]); if (near) return near; } return null; }
+  function pieces(s) { const out = [];
+    for (const line of s.split(/\n+/)) {
+      const marked = line.replace(/([.!?])\s+/g, '$1\u0001').replace(/([。！？।])/g, '$1\u0001');
+      for (let part of marked.split('\u0001')) { part = part.trim();
+        while (part.length > 160) { let cut = Math.max(part.lastIndexOf(',', 160), part.lastIndexOf('，', 160), part.lastIndexOf(' ', 160));
+          if (cut < 40) cut = 160; out.push(part.slice(0, cut + 1)); part = part.slice(cut + 1).trim(); }
+        if (part) out.push(part); } } return out; }
+
+  function playOnline() {
+    if (!st.player || st.player.dataset.src !== audio) {
+      if (st.player) st.player.pause();
+      st.player = new Audio(audio); st.player.dataset.src = audio; st.player.onended = idle; }
+    st.player.playbackRate = rate / 0.9;
+    msg.textContent = words.online;
+    st.player.play().then(() => { pause.style.display = stop.style.display = 'inline-block'; })
+      .catch(() => { msg.textContent = words.tap_again; });   // phone blocked autoplay: one more tap
+  }
+
+  // The app just sent the online audio we asked for: play it straight away.
+  if (audio && st.waiting) { st.waiting = false; playOnline(); }
+  if (failed && st.waiting) { st.waiting = false; msg.textContent = words.novoice; }
+
+  play.onclick = async () => {
+    if (st.player && st.player.paused && st.player.currentTime > 0 && !st.player.ended) { st.player.play(); label(); return; }
+    if (synth && synth.paused) { synth.resume(); label(); return; }
+    if (synth) synth.cancel();
+    const voice = pick(await voices());
+    if (!voice) {
+      if (audio) return playOnline();
+      if (online) { st.waiting = true; msg.textContent = words.fetching; setTriggerValue('need_audio', Date.now()); return; }
+      msg.textContent = words.novoice; return;
+    }
+    msg.textContent = ''; const parts = pieces(text);
+    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.voice = voice; u.lang = voice.lang; u.rate = rate;
+      if (i === parts.length - 1) u.onend = idle; synth.speak(u); });
+    pause.style.display = stop.style.display = 'inline-block';
+  };
+  pause.onclick = () => { if (st.player && !st.player.paused) st.player.pause(); else if (synth) synth.pause();
+    play.textContent = '▶ ' + words.resume; };
+  stop.onclick = () => { if (st.player) { st.player.pause(); st.player.currentTime = 0; } if (synth) synth.cancel(); idle(); };
+}
+"""
+
+_speech = st.components.v2.component("letter_lens_read_aloud", html=SPEECH_HTML, css=SPEECH_CSS, js=SPEECH_JS)
+
+GTTS_LANG = {"en": "en", "zh": "zh-CN", "ms": "ms", "ta": "ta"}
+
+
+@st.cache_data(max_entries=300, show_spinner=False)
+def online_voice(text: str, voice_lang: str) -> str:
+    """Google's online voice as an MP3 data URI, or "" if it is unavailable.
+    Only used when the device has no voice; the text is explanation text (personal details already hidden)."""
+    import base64
+    import io
+    try:
+        from gtts import gTTS
+        buf = io.BytesIO()
+        gTTS(text[:3000], lang=GTTS_LANG[voice_lang]).write_to_fp(buf)
+        return "data:audio/mpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception:   # no network, service change, unsupported text: fall back to the message
+        return ""
 
 
 def js(value) -> str:
@@ -396,10 +453,16 @@ def setting_pills(label: str, options: list, current, field: str, key: str, fmt)
 
 def read_aloud(text: str, voice_lang: str | None = None) -> None:
     voice_lang = voice_lang or lang()
-    words = {k: t(k) for k in ("listen", "pause", "resume", "stop", "novoice")}
-    page = (SPEECH_JS.replace("__TEXT__", js(text)).replace("__LANGS__", js(SPEECH_VOICES[voice_lang]))
-            .replace("__WORDS__", js(words)).replace("__RATE__", js(speech_rate())))
-    st.iframe(page, height=118)
+    words = {k: t(k) for k in ("listen", "pause", "resume", "stop", "novoice", "online", "fetching", "tap_again")}
+    key = "ra_" + hashlib.sha1(f"{voice_lang}|{text}".encode()).hexdigest()[:16]
+    want = st.session_state.get(key + "_want", False)
+    audio = online_voice(text, voice_lang) if want else ""
+
+    def asked():
+        st.session_state[key + "_want"] = True
+    _speech(key=key, data={"text": text, "langs": SPEECH_VOICES[voice_lang], "words": words, "rate": speech_rate(),
+                           "audio": audio, "online": True, "failed": bool(want and not audio)},
+            on_need_audio_change=asked, height="content")
 
 
 # ---------------------------------------------------------------- phone mock-up

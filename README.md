@@ -54,7 +54,8 @@ Free Supabase projects pause after about a week with no activity. Un-pause from 
 4. **Masking** replaces each found item with a placeholder such as `[NAME-1]` or `[NRIC-1]`. The same value always gets the same placeholder.
 5. **Review stop**: if anything is *uncertain* (a garbled ID, a possible name, low OCR confidence), nothing is sent until the person reviews it.
 6. **Guard**: `pii.guard()` runs inside the only function that calls the AI (`analysis._call`). It detects again and refuses to send if anything is still uncertain. Re-explaining in another language goes through the same guard.
-7. Only masked **text** is sent, never the image. Evidence quotes come from the masked text. Real values stay in the browser session only, so the "show me how" steps can reveal them if asked.
+7. **Read aloud** uses the device's own voice. Only if the device has no voice for the language, the text being read (explanation text, personal details already hidden) goes to Google's online text-to-speech (via `gTTS`) to make the audio.
+8. Only masked **text** is sent, never the image. Evidence quotes come from the masked text. Real values stay in the browser session only, so the "show me how" steps can reveal them if asked.
 
 ## Trust features
 
@@ -84,7 +85,7 @@ To run the same tests against Postgres, set `DATABASE_URL` to a test database fi
 ## Not done yet
 
 - Automatic SMS/WhatsApp reminders need a messaging service. For now, reminders are calendar (.ics) alarms plus WhatsApp share links.
-- No voice commands. Read-aloud uses the phone's own voices, and Tamil and Malay voices depend on the device.
+- No voice commands. Read-aloud uses the device's voices and falls back to Google's online voice (gTTS, an unofficial free service that could change) when a device has none.
 - Translations need checking by native speakers.
 - OCR is weaker on blurry photos and on Chinese and Tamil handwriting or small print. The review step is the safety net.
 - Not legal or financial advice. Always check with the organisation using the contact details printed on the letter.

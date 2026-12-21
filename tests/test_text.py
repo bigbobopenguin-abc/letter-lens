@@ -40,3 +40,16 @@ def test_envelope_mascot_is_valid_svg_for_every_state():
     for state in ("hello", "focus", "bounce", "notice", "think", "orbit", "still"):
         uri = design._envelope_uri(state)
         xml.dom.minidom.parseString(base64.b64decode(uri.split(",", 1)[1]))
+
+
+def test_online_voice_falls_back_quietly_when_unavailable(monkeypatch):
+    """No network or a service change must not crash the page: the player then shows its message."""
+    import gtts
+    from letterlens import ui
+
+    class Broken:
+        def __init__(self, *a, **k):
+            raise RuntimeError("no network")
+    monkeypatch.setattr(gtts, "gTTS", Broken)
+    ui.online_voice.clear()
+    assert ui.online_voice("வணக்கம்", "ta") == ""

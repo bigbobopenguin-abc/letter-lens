@@ -5,3 +5,4 @@ pypdfium2>=4.30
 pytesseract>=0.3.10
 psycopg[binary]>=3.2
 psycopg-pool>=3.2
+gTTS>=2.5
