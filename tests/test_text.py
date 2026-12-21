@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_all_used_keys_exist_with_four_languages():
     used = set()
     for f in list((ROOT / "views").glob("*.py")) + [ROOT / "app.py", ROOT / "letterlens" / "ui.py"]:
-        used |= {k for k in re.findall(r'\bt\("([a-z_0-9]+)"', f.read_text()) if not k.endswith("_")}
+        used |= {k for k in re.findall(r'\bt\("([a-z_0-9]+)"', f.read_text(encoding="utf-8")) if not k.endswith("_")}
     used |= {f"cat_{c}" for c in analysis.CATEGORIES} | {f"ind_{k}" for k in safety.SEVERITY}
     used |= {f"whyr_{k}" for k in safety.SEVERITY} | {f"scam_{k}" for k in safety.LEVELS}
     used |= {f"fld_{k}" for k in family.FIELDS}
