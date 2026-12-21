@@ -13,6 +13,10 @@ EFFORT = os.environ.get("LETTER_LENS_EFFORT", "medium")
 # this folder is wiped when the app restarts, so treat it as short-term storage.
 DATA_DIR = Path(os.environ.get("LETTER_LENS_DATA", Path(__file__).resolve().parent.parent / "data"))
 
+# Online database so letters survive app restarts (e.g. Supabase's "Session pooler" URI).
+# Unset: a local SQLite file in DATA_DIR. Put the URL in Secrets, never in the code.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+
 MAX_PAGES = 6
 SHARE_DAYS = 30  # family share links stop working after this many days
 

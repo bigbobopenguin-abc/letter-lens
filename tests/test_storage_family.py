@@ -36,7 +36,7 @@ def test_revoked_expired_and_wrong_links_fail():
     assert storage.open_share(token) is None
     token2 = storage.create_share(space, letter, member, ["summary"])
     with storage.db() as con:
-        con.execute("UPDATE shares SET expires=? WHERE token=?", ((datetime.now() - timedelta(days=1)).isoformat(), token2))
+        con.execute("UPDATE ll_shares SET expires=? WHERE token=?", ((datetime.now() - timedelta(days=1)).isoformat(), token2))
     assert storage.open_share(token2) is None
     assert not storage.add_activity(token2, "note", "hi")
 
@@ -69,5 +69,5 @@ def test_done_steps_saved():
 def test_no_photos_in_database():
     space, letter, _ = setup()
     with storage.db() as con:
-        row = con.execute("SELECT result FROM letters WHERE id=?", (letter,)).fetchone()
+        row = con.execute("SELECT result FROM ll_letters WHERE id=?", (letter,)).fetchone()
     assert "base64" not in row["result"] and "image" not in row["result"]

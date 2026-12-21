@@ -25,9 +25,24 @@ Settings (environment variables or Streamlit Cloud *Secrets*):
 | `ANTHROPIC_API_KEY` | none | Turns on real AI explanations |
 | `LETTER_LENS_MODEL` | `claude-sonnet-5-5` | Model |
 | `LETTER_LENS_EFFORT` | `medium` | Effort level |
-| `LETTER_LENS_DATA` | `./data` | Where the SQLite database is stored |
+| `DATABASE_URL` | none | Online Postgres (Supabase) so letters survive restarts. Unset: local SQLite file |
+| `LETTER_LENS_DATA` | `./data` | Where the local SQLite file is stored |
 
-**Streamlit Community Cloud:** `packages.txt` installs Tesseract. Reboot the app after pulling this version. The SQLite data is wiped whenever the app restarts, which is fine for a demo but not for real use.
+**Streamlit Community Cloud:** `packages.txt` installs Tesseract. File watching is off (`.streamlit/config.toml`), so **reboot the app after every push**.
+
+### Keeping letters across restarts (Supabase)
+
+Without `DATABASE_URL`, data is a SQLite file, and Streamlit Cloud wipes it when the app restarts or sleeps.
+
+1. Go to supabase.com and create a **New project**.
+   - Use a password of letters and digits only. Symbols like `@` or `#` would break the link.
+   - Pick a region close to Streamlit Cloud's servers (US East) so pages stay fast.
+2. Press **Connect** and copy the **Session pooler** URI. The "Direct connection" doesn't work from Streamlit Cloud. Put your password in place of `[YOUR-PASSWORD]`.
+3. In Streamlit Cloud, open the app's **Settings → Secrets** and add a line: `DATABASE_URL = "postgresql://postgres.xxxx:PASSWORD@aws-0-....pooler.supabase.com:5432/postgres"`. Save, then reboot the app.
+
+The app creates its own tables (`ll_spaces`, `ll_letters`, `ll_members`, `ll_shares`, `ll_activity`). It turns on row-level security and blocks Supabase's public `anon` and `authenticated` roles, so the project's public API key can't read them. Only masked text and results are stored, never photos.
+
+Free Supabase projects pause after about a week with no activity. Un-pause from the Supabase dashboard.
 
 ## Privacy pipeline (runs before every AI request)
 
@@ -63,6 +78,8 @@ tests/                pytest suite
 ```bash
 python -m pytest -q tests
 ```
+
+To run the same tests against Postgres, set `DATABASE_URL` to a test database first.
 
 ## Not done yet
 
