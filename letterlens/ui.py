@@ -424,14 +424,20 @@ def category(cat: str) -> str:
     return t(f"cat_{cat}")
 
 
-def lang_switch(key: str = "lang_pick") -> None:
-    """Language pills; changing them saves the setting."""
-    codes = list(LANG_LABELS)
-    choice = st.radio(t("lang_label"), codes, index=codes.index(lang()), format_func=LANG_LABELS.get,
-                      horizontal=True, key=key, label_visibility="collapsed")
-    if choice != lang():
+def _lang_changed(key: str) -> None:
+    choice = st.session_state.get(key)
+    if choice and choice != lang():
         save_settings(lang=choice)
-        st.rerun()
+
+
+def lang_switch(key: str = "lang_pick") -> None:
+    """Language pills. The saved setting is the single source of truth: the pill is
+    re-synced from it every run, and a tap saves through a callback (one rerun, no flip-back)."""
+    codes = list(LANG_LABELS)
+    if st.session_state.get(key) != lang():
+        st.session_state[key] = lang()
+    st.radio(t("lang_label"), codes, format_func=LANG_LABELS.get, horizontal=True, key=key,
+             label_visibility="collapsed", on_change=_lang_changed, args=(key,))
 
 
 def ai_ready() -> bool:
