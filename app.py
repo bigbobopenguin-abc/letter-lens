@@ -5,7 +5,7 @@ Run with:  streamlit run app.py
 
 import streamlit as st
 
-from letterlens import storage, ui
+from letterlens import onboarding, storage, ui  # import everything up front, before any rerun can interrupt
 
 st.set_page_config(page_title="Letter Lens", page_icon="🔍", layout="wide", initial_sidebar_state="collapsed")
 
@@ -45,7 +45,6 @@ ui.inject_css()
 
 # ---- top bar: brand, language, navigation
 # During first-time setup only the logo shows, so there is one thing to do on screen.
-from letterlens import onboarding
 setup = page == PAGES["welcome"] and onboarding.needed()
 top_l, top_r = st.columns([1, 2], vertical_alignment="center")
 with top_l:
