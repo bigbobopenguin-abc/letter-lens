@@ -3,9 +3,64 @@
 Run with:  streamlit run app.py
 """
 
+import importlib
+import sys
+import threading
 from pathlib import Path
 
 import streamlit as st
+
+# ---- pick up new code without a reboot ------------------------------------------------
+# The file watcher is off (it crashed the app on Streamlit Cloud). After a git push, Cloud
+# pulls the new files: page scripts and this file run fresh, but helper modules imported
+# earlier stay old in memory, so a new page calling a new helper fails. Each run, compare
+# the helper files on disk with what was loaded and, if any changed, reload them in order
+# (leaf modules first). This file always runs fresh, so this check itself is never stale.
+HERE = Path(__file__).parent
+CODE = ["letterlens.config", "letterlens.i18n", "letterlens.evidence", "letterlens.deadlines",
+        "letterlens.pii", "letterlens.privacy", "letterlens.guides", "letterlens.sample_letters",
+        "letterlens.ocr", "letterlens.documents", "letterlens.safety", "letterlens.family",
+        "letterlens.storage", "letterlens.analysis", "letterlens.samples", "letterlens.ui",
+        "letterlens.design", "letterlens.onboarding", "words", "preferences", "reading"]
+
+
+def _fingerprint():
+    out = []
+    for name in CODE:
+        try:
+            info = (HERE / (name.replace(".", "/") + ".py")).stat()
+            out.append((name, info.st_mtime_ns, info.st_size))
+        except OSError:
+            out.append((name, 0, 0))
+    return tuple(out)
+
+
+def _refresh_code():
+    import letterlens
+    lock = letterlens.__dict__.setdefault("_reload_lock", threading.Lock())
+    now = _fingerprint()
+    seen = getattr(letterlens, "_code_fingerprint", None)
+    if seen == now:
+        return
+    with lock:
+        if getattr(letterlens, "_code_fingerprint", None) == now:
+            return
+        if seen is not None or "letterlens.ui" in sys.modules:   # else: a fresh process, nothing loaded yet
+            old_storage = sys.modules.get("letterlens.storage")
+            keep = {k: getattr(old_storage, k, None) for k in ("_pool", "_ready")} if old_storage else {}
+            old_url = getattr(sys.modules.get("letterlens.config"), "DATABASE_URL", None)
+            for name in CODE:
+                if name in sys.modules:
+                    importlib.reload(sys.modules[name])
+            new_storage = sys.modules.get("letterlens.storage")
+            if new_storage and keep.get("_pool") is not None and new_storage.config.DATABASE_URL == old_url:
+                new_storage._pool, new_storage._ready = keep["_pool"], keep["_ready"]   # reuse the open connections
+            print("Letter Lens: new code loaded without a reboot", flush=True)
+        letterlens._code_fingerprint = now
+
+
+_refresh_code()
+
 import preferences
 from words import COPY
 from letterlens.i18n import LANG_LABELS, tr
