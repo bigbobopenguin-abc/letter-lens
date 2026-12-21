@@ -72,12 +72,48 @@ def go(page: str, **params) -> None:
     st.switch_page(st.session_state["pages"][page], query_params=nav_params(**params))
 
 
+def with_versions(new: dict, old: dict) -> dict:
+    """Attach the earlier explanation(s) to a new one, so switching back costs nothing."""
+    versions = dict(old.get("versions", {}))
+    versions[old["lang"]] = {k: v for k, v in old.items() if k != "versions"}
+    versions.pop(new["lang"], None)
+    new["versions"] = versions
+    return new
+
+
+def in_language(L: dict) -> dict:
+    """Show the letter in the app's language when that costs nothing: an explanation
+    already made in that language, or a prepared sample. Others keep their language
+    until opened (the letter page explains them again)."""
+    r, want = L["result"], lang()
+    if r.get("lang") == want:
+        return L
+    new = r.get("versions", {}).get(want)
+    if new is None and r.get("source") == "sample" and r.get("sample"):
+        from . import samples
+        made = samples.sample_result(r["sample"], want)
+        if made["lang"] == want:
+            made["privacy"] = r.get("privacy")
+            new = made
+    if new is None:
+        return L
+    new = with_versions(dict(new), r)
+    storage.swap_result(space(), L["id"], new)
+    return {**L, "result": new}
+
+
+def letters() -> list[dict]:
+    """All this household's letters, each in the app's language where possible."""
+    return [in_language(L) for L in storage.list_letters(space())]
+
+
 def current_letter() -> dict | None:
     """The letter named in the link (?letter=...), or the one last opened."""
     letter_id = st.query_params.get("letter") or st.session_state.get("letter")
     L = storage.get_letter(space(), letter_id) if letter_id else None
     if L:
         st.session_state["letter"] = L["id"]
+        L = in_language(L)
     return L
 
 
@@ -329,9 +365,9 @@ SPEECH_CSS = """
 .ra{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 .ra button{font:700 17px system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 18px;border-radius:999px;border:0;
   cursor:pointer;margin:0 6px 6px 0;min-height:48px}
-.ra .play{background:#fff;color:#1D2A44;border:2px solid #1D2A44!important;box-shadow:none}
-.ra .s{background:#EFE9DE;color:#1D2A44;display:none}
-.ra .m{font-size:15px;color:#8E2119;margin:4px 0 0}
+.ra .play{background:#ffae74;color:#281c17;box-shadow:0 3px 9px #281c1722}
+.ra .s{background:#EFEAE0;color:#1F2421;display:none}
+.ra .m{font-size:15px;color:#752a17;margin:4px 0 0}
 .ra .m:empty{display:none}
 """
 
@@ -525,26 +561,6 @@ def letter_deadlines(letters: list[dict]) -> list[dict]:
 def progress(L: dict) -> tuple[int, int]:
     total = len(L["result"]["steps"])
     return len([i for i in L["done"] if i < total]), total
-
-
-STAMPS = {"payment": ("💵", "#C8372D"), "tax": ("🧾", "#8E2119"), "cpf": ("🏦", "#2F5BA8"),
-          "hdb": ("🏢", "#2F5BA8"), "healthcare": ("🏥", "#2E6B4A"), "appointment": ("📅", "#2E6B4A"),
-          "insurance": ("☂️", "#6B4FA0"), "application": ("📝", "#B9770E"),
-          "government_notice": ("🏛️", "#1D2A44"), "legal": ("⚖️", "#1D2A44"), "other": ("✉️", "#56617A")}
-
-
-def stamp(cat: str) -> str:
-    """A small postage stamp showing what kind of letter it is (HTML)."""
-    icon, colour = STAMPS.get(cat, STAMPS["other"])
-    return f'<span class="ll-stamp" style="--c:{colour}" title="{e(category(cat))}">{icon}</span>'
-
-
-def postmark(iso: str, top: str = "") -> str:
-    """A round rubber-stamp date, e.g. PAY BY 14 MAR (HTML)."""
-    d = date.fromisoformat(iso)
-    month = f"{d.month}月" if lang() == "zh" else f"{d:%b}"
-    cls = due_label(iso)[1]
-    return f'<span class="ll-post {cls}">{e(top)}<b>{d.day}</b>{e(month)}</span>'
 
 
 def category(cat: str) -> str:

@@ -7,7 +7,7 @@ import streamlit as st
 from letterlens import design, deadlines, storage, ui
 from letterlens.ui import e, t
 
-letters = storage.list_letters(ui.space())
+letters = ui.letters()
 items = ui.letter_deadlines(letters)
 today = date.today()
 

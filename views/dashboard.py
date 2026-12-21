@@ -9,7 +9,7 @@ from letterlens.ui import e, md, t
 from words import COPY
 
 state = st.session_state
-letters = storage.list_letters(ui.space())
+letters = ui.letters()
 deadlines = [d for d in ui.letter_deadlines(letters) if not d["done"]]
 pending = [(letter, i, step) for letter in letters
            for i, step in enumerate(letter["result"]["steps"]) if i not in letter["done"]]
@@ -42,14 +42,14 @@ with right, ui.card("deadlines"):
         st.write(t("d_no_deadlines"))
     for d in deadlines[:4]:
         label, cls = ui.due_label(d["date"])
-        sample = f' · {e(t("sample_tag"))}' if d["letter"]["result"]["source"] == "sample" else ""
-        st.html(f'<div class="ll-row">{ui.postmark(d["date"])}<div><strong>{e(d["title"])}</strong>'
-                f'<span>{e(label)} · {e(ui.fmt_date(d["date"]))}{sample}</span></div></div>')
+        st.markdown(f"**{md(d['title'])}**")
+        ui.chips((ui.fmt_date(d["date"]), ""), (label, cls),
+                 (t("sample_tag"), "muted") if d["letter"]["result"]["source"] == "sample" else ("", ""))
         soon = (date.fromisoformat(d["date"]) - date.today()).days <= ui.settings()["remind_days"]
         if soon and d["letter"]["result"]["source"] != "sample" and ui.settings()["family_alerts"] and d["letter"]["id"] in shared:
             msg = t("tell_family_msg", title=d["title"], date=ui.fmt_date(d["date"]))
             st.link_button(t("tell_family"), "https://wa.me/?text=" + quote(msg))
-    if st.button(t("nav_calendar"), icon=":material/calendar_month:", key="dash_calendar"):
+    if deadlines and st.button(t("nav_calendar"), icon=":material/arrow_forward:", key="dash_calendar"):
         ui.go("calendar")
 
 with right:
@@ -76,9 +76,8 @@ with left, ui.card("recent"):
             st.divider()
         result = letter["result"]
         done, total = ui.progress(letter)
-        st.html(f'<div class="ll-row">{ui.stamp(result["category"])}<div>'
-                f'<div class="ll-eyebrow">{e(ui.category(result["category"]))} · {e(result["sender"]["name"])}</div>'
-                f'<strong>{e(result["title"])}</strong></div></div>')
+        st.html(f'<div class="ll-eyebrow">{e(ui.category(result["category"]))} · '
+                f'{e(result["sender"]["name"])}</div><strong>{e(result["title"])}</strong>')
         risk = result["scam"]["level"]
         ui.chips((t("steps_done", done=done, total=total), "ok" if total and done == total else ""),
                  (t(f"scam_{risk}"), {"low": "ok", "caution": "warn", "high": "due"}[risk]),

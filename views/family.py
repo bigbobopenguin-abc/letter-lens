@@ -10,7 +10,7 @@ from letterlens.ui import e, md, t
 
 space = ui.space()
 members = storage.list_members(space)
-letters = storage.list_letters(space)
+letters = ui.letters()
 shares = storage.list_shares(space)
 
 

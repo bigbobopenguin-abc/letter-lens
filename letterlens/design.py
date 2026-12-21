@@ -55,12 +55,6 @@ def heading(title, subtitle="", state="hello"):
             f'{bot(state)}</div>')
 
 
-def hero(title, subtitle=""):
-    """Welcome screens: a big Bloub, then the title centred underneath."""
-    detail = f'<p>{ui.e(subtitle)}</p>' if subtitle else ""
-    st.html(f'<div class="hero">{bot("hello")}<h2>{ui.e(title)}</h2>{detail}</div>')
-
-
 def theme():
     ui.inject_css()
     size = {"normal": 20, "large": 24, "xl": 28}[ui.settings()["size"]]

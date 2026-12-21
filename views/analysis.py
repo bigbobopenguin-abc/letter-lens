@@ -15,25 +15,21 @@ r = L["result"]
 design.heading(t("nav_letter"), r["title"], "notice" if r["scam"]["level"] != "low" else "hello")
 ui.demo_banner(r)
 
-# ---- language changed since this was explained?
+# ---- language changed since this was explained? (samples and earlier versions switch by themselves)
 if r["lang"] != ui.lang():
+    tried = f"relang_{L['id']}_{ui.lang()}"
     with ui.card("relang"):
         st.markdown(t("a_lang_changed", lang=ui.LANG_LABELS[r["lang"]]))
-        if r["source"] == "sample":
-            from letterlens import samples
-            if st.button(t("a_reexplain", lang=ui.LANG_LABELS[ui.lang()]), type="primary"):
-                new = samples.sample_result(r["sample"], ui.lang())
-                new["privacy"] = r.get("privacy")
-                storage.replace_result(ui.space(), L["id"], new)
-                st.rerun()
-        elif ui.ai_ready():
-            if st.button(t("a_reexplain", lang=ui.LANG_LABELS[ui.lang()]), type="primary"):
+        if r["source"] != "sample" and ui.ai_ready():
+            again = st.button(t("a_reexplain", lang=ui.LANG_LABELS[ui.lang()]), type="primary")
+            if again or not st.session_state.get(tried):
+                st.session_state[tried] = True   # try once by itself; after that only on a tap
                 with st.spinner(t("st2")):
                     try:
                         # The stored text is already hidden; the privacy check runs again inside analyse().
                         new = analysis.analyse(r["pages"], ui.lang(), r.get("reviewed_safe", []))
                         new["privacy"] = r.get("privacy")
-                        storage.replace_result(ui.space(), L["id"], new)
+                        storage.swap_result(ui.space(), L["id"], ui.with_versions(new, r))
                         st.rerun()
                     except Exception as err:  # message is safe: no letter text in it
                         st.error(str(err) if isinstance(err, analysis.AnalysisError) else t("pv_hold"))

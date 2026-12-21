@@ -75,6 +75,25 @@ class LetterFlow(unittest.TestCase):
         self.press("to_plan")
         self.assertTrue(self.app.checkbox)
 
+    def test_letters_follow_the_language(self):
+        self.press("demo")
+        s = self.app.session_state
+        storage.set_done(s["space"], s["letter"], [0])
+        self.open_settings()
+        self.app.radio(key="lang_settings").set_value(ui.LANG_LABELS["zh"]).run()
+        self.app.switch_page("views/dashboard.py").run()
+        self.assertFalse(self.app.exception)
+        letter = storage.get_letter(s["space"], s["letter"])
+        self.assertEqual(letter["result"]["lang"], "zh")
+        self.assertIn("en", letter["result"]["versions"])
+        self.assertEqual(letter["done"], [0])          # ticked steps survive the switch
+        self.open_settings()
+        self.app.radio(key="lang_settings").set_value(ui.LANG_LABELS["en"]).run()
+        self.app.switch_page("views/dashboard.py").run()
+        letter = storage.get_letter(s["space"], s["letter"])
+        self.assertEqual(letter["result"]["lang"], "en")
+        self.assertIn("zh", letter["result"]["versions"])
+
     def test_home_letter_navigation(self):
         space = self.app.session_state["space"]
         self.assertIsNone(storage.navigation_letter(space, None))

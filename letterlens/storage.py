@@ -189,6 +189,13 @@ def replace_result(space: str, letter_id: str, result: dict) -> None:
                     (json.dumps(result, ensure_ascii=False), letter_id, space))
 
 
+def swap_result(space: str, letter_id: str, result: dict) -> None:
+    """Same letter, another language: keep the ticked steps."""
+    with db() as con:
+        con.execute("UPDATE ll_letters SET result=? WHERE id=? AND space=?",
+                    (json.dumps(result, ensure_ascii=False), letter_id, space))
+
+
 def _letter(row) -> dict:
     return {"id": row["id"], "created": row["created"], "result": json.loads(row["result"]),
             "done": json.loads(row["done"])}
