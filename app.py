@@ -36,6 +36,8 @@ UI = {
         "odd_links": "These links are not government (gov.sg) websites:",
         "unclear": "Could not read clearly",
         "listen": "Read aloud",
+        "stop": "Stop",
+        "novoice": "This phone has no English voice installed, so it cannot read aloud. Please read the text above.",
         "share": "Send to my family on WhatsApp",
         "proof": "Show where this came from in the letter",
         "removed": "removed: not found in the letter",
@@ -65,6 +67,8 @@ UI = {
         "odd_links": "以下链接不是政府（gov.sg）网站：",
         "unclear": "看不清楚的部分",
         "listen": "朗读",
+        "stop": "停止",
+        "novoice": "这部手机没有安装中文语音，所以无法朗读。请阅读上面的文字。",
         "share": "用 WhatsApp 发给家人",
         "proof": "显示信上的原文",
         "removed": "已删除：信上找不到",
@@ -94,6 +98,8 @@ UI = {
         "odd_links": "Pautan ini bukan laman web kerajaan (gov.sg):",
         "unclear": "Tidak dapat dibaca dengan jelas",
         "listen": "Bacakan",
+        "stop": "Berhenti",
+        "novoice": "Telefon ini tiada suara Bahasa Melayu, jadi ia tidak boleh membaca dengan kuat. Sila baca teks di atas.",
         "share": "Hantar kepada keluarga melalui WhatsApp",
         "proof": "Tunjukkan ayat asal dalam surat",
         "removed": "dibuang: tiada dalam surat",
@@ -123,6 +129,8 @@ UI = {
         "odd_links": "இந்த இணைப்புகள் அரசாங்க (gov.sg) இணையதளங்கள் அல்ல:",
         "unclear": "தெளிவாகப் படிக்க முடியவில்லை",
         "listen": "சத்தமாகப் படி",
+        "stop": "நிறுத்து",
+        "novoice": "இந்த கைபேசியில் தமிழ் குரல் இல்லை, அதனால் சத்தமாகப் படிக்க முடியாது. மேலே உள்ள உரையைப் படிக்கவும்.",
         "share": "WhatsApp மூலம் குடும்பத்தினருக்கு அனுப்பவும்",
         "proof": "கடிதத்தில் உள்ள மூல வரிகளைக் காட்டு",
         "removed": "நீக்கப்பட்டது: கடிதத்தில் இல்லை",
@@ -133,7 +141,6 @@ UI = {
         "lang": "மொழி",
     },
 }
-SPEECH_LANG = {"English": "en-SG", "中文": "zh-CN", "Bahasa Melayu": "ms-MY", "தமிழ்": "ta-IN"}
 RISK_BOX = {"low": st.success, "medium": st.warning, "high": st.error}
 
 st.set_page_config(page_title="Letter Lens", page_icon="🔍", layout="centered")
@@ -156,27 +163,95 @@ st.title("🔍 Letter Lens")
 st.write(t["tagline"])
 
 
-def _js_string(value: str) -> str:
+def _js_string(value) -> str:
     """Safe to put inside <script>: the text comes from a photo, so treat it as untrusted."""
     return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
-def read_aloud(text: str, label: str, lang_code: str) -> None:
+SPEECH_JS = r"""
+<button id="b" style="font-size:20px;padding:10px 18px;border-radius:10px;
+border:1px solid #999;background:#fff;cursor:pointer">🔊 <span id="l"></span></button>
+<p id="m" style="font-family:sans-serif;font-size:16px;color:#a00;margin:6px 0 0"></p>
+<script>
+const text = __TEXT__, langs = __LANGS__, words = __WORDS__;
+const btn = document.getElementById('b'), lbl = document.getElementById('l'), msg = document.getElementById('m');
+lbl.textContent = words.listen;
+const synth = window.speechSynthesis;
+
+// Phones load their voices late, so wait for them (up to 2 seconds).
+function voices() {
+  return new Promise(done => {
+    const now = synth.getVoices();
+    if (now.length) return done(now);
+    synth.onvoiceschanged = () => done(synth.getVoices());
+    setTimeout(() => done(synth.getVoices()), 2000);
+  });
+}
+// Pick a voice that really speaks this language. Without this, the phone
+// may read Tamil script with an English voice, which sounds broken or silent.
+function pick(list) {
+  const norm = v => v.lang.toLowerCase().replace('_', '-');
+  for (const want of langs) {
+    const exact = list.find(v => norm(v) === want);
+    if (exact) return exact;
+    const near = list.find(v => norm(v).split('-')[0] === want.split('-')[0]);
+    if (near) return near;
+  }
+  return null;
+}
+// Long text gets cut off in Chrome after about 15 seconds, so speak it in short pieces.
+function pieces(s) {
+  const out = [];
+  for (const line of s.split(/\n+/)) {
+    // Split after a full stop only when a space follows, so "$186.40" stays whole.
+    const marked = line.replace(/([.!?])\s+/g, '$1\u0001').replace(/([。！？।])/g, '$1\u0001');
+    for (let part of marked.split('\u0001')) {
+      part = part.trim();
+      while (part.length > 160) {
+        let cut = Math.max(part.lastIndexOf(',', 160), part.lastIndexOf('，', 160), part.lastIndexOf(' ', 160));
+        if (cut < 40) cut = 160;
+        out.push(part.slice(0, cut + 1)); part = part.slice(cut + 1).trim();
+      }
+      if (part) out.push(part);
+    }
+  }
+  return out;
+}
+btn.onclick = async () => {
+  if (!synth) { msg.textContent = words.novoice; return; }
+  if (synth.speaking) { synth.cancel(); lbl.textContent = words.listen; return; }
+  const voice = pick(await voices());
+  if (!voice) { msg.textContent = words.novoice; return; }
+  msg.textContent = '';
+  const parts = pieces(text);
+  parts.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p);
+    u.voice = voice; u.lang = voice.lang; u.rate = 0.85;
+    if (i === parts.length - 1) u.onend = () => { lbl.textContent = words.listen; };
+    synth.speak(u);
+  });
+  lbl.textContent = words.stop;
+};
+</script>"""
+
+# Voices to try, best first. Many phones have no Malay voice, but Indonesian
+# is close enough for an older reader to follow.
+SPEECH_VOICES = {
+    "English": ["en-sg", "en-gb", "en-us", "en"],
+    "中文": ["zh-cn", "zh-sg", "zh"],
+    "Bahasa Melayu": ["ms-my", "ms", "id-id", "id"],
+    "தமிழ்": ["ta-in", "ta-sg", "ta-lk", "ta"],
+}
+
+
+def read_aloud(text: str, words: dict, language: str) -> None:
     """A button that speaks the text using the phone's own voice."""
-    st.iframe(
-        f"""<button id="b" style="font-size:20px;padding:10px 18px;border-radius:10px;
-        border:1px solid #999;background:#fff;cursor:pointer">🔊 {label}</button>
-        <script>
-        const text = {_js_string(text)};
-        document.getElementById('b').onclick = () => {{
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = {_js_string(lang_code)}; u.rate = 0.85;
-          speechSynthesis.speak(u);
-        }};
-        </script>""",
-        height=60,
+    html = (
+        SPEECH_JS.replace("__TEXT__", _js_string(text))
+        .replace("__LANGS__", _js_string(SPEECH_VOICES[language]))
+        .replace("__WORDS__", _js_string({k: words[k] for k in ("listen", "stop", "novoice")}))
     )
+    st.iframe(html, height=130)
 
 
 # Results go in this box near the top, so nobody has to scroll past the camera to find them.
@@ -275,7 +350,7 @@ if r:
             [r["from_who"] + ".", r["simple_explanation"]]
             + [f"{a['what_to_do']}. {a['deadline_words']}" for a in r["actions"]]
         )
-        read_aloud(spoken, t["listen"], SPEECH_LANG[language])
+        read_aloud(spoken, t, language)
 
         share_lines = [f"🔍 Letter Lens: {r['from_who']}", r["simple_explanation"], ""]
         share_lines += [f"- {a['what_to_do']} ({a['deadline_words']})".replace(" ()", "") for a in r["actions"]]
