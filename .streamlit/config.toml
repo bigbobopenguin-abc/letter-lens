@@ -21,3 +21,8 @@ gatherUsageStats = false
 
 [server]
 maxUploadSize = 25
+# No hot-reloading. On Streamlit Cloud (Python 3.14) the watcher unloaded our modules
+# mid-import after a git pull (KeyError: 'letterlens.i18n'), crashing every rerun.
+# Reboot the app to pick up new code.
+fileWatcherType = "none"
+runOnSave = false
