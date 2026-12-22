@@ -39,3 +39,14 @@ def test_quick_questions_work_without_the_ai_in_every_language():
         assert todo["answer"].startswith("1. ")
         due = ask.quick(samples.sample_result("payment", lang), "deadline", words)
         assert "186.40" in due["answer"] and due["covered"]
+
+
+def test_call_to_check_shows_real_numbers_not_the_letters():
+    from letterlens import official
+    scam = samples.sample_result("scam", "en")
+    names = [a["id"] for a in official.call_list(scam)]
+    assert names[0] == "scamshield" and "iras" in names        # fake "tax bureau" -> the real IRAS
+    assert official.tel("1800 356 8300") == "tel:18003568300"
+    payment = samples.sample_result("payment", "en")
+    assert official.call_list(payment) == []                    # a normal Town Council letter: nothing extra
+    assert official.unofficial_numbers(payment) == ["6123 4567"]

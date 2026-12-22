@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from letterlens import ask, design, analysis, evidence, pii, storage, ui
+from letterlens import ask, design, analysis, evidence, official, pii, storage, ui
 from letterlens.ui import e, md, t
 
 L = ui.current_letter()
@@ -65,6 +65,24 @@ with ui.card(f"scam_{scam['level']}", "🛡️ " + t("scam_title")):
                 whys = list(dict.fromkeys(ind.get("why") or t("whyr_" + kind) for ind in items))
                 for why in whys:
                     st.markdown(f"{t('scam_why')}: {md(why)}")
+
+# ---- call to check: the REAL number for the agency, never one printed in a risky letter
+if numbers := official.call_list(r):
+    risky = scam["level"] != "low"
+    with ui.card("call", "📞 " + t("call_title")):
+        st.markdown(f"**{t('call_risky')}**" if risky else t("call_normal"))
+        rows = []
+        main = next((a for a in numbers if a["id"] != "scamshield"), None)
+        for a in numbers:
+            note = t("call_scamshield") if a["id"] == "scamshield" else (
+                t("call_claims", name=a["name"]) if risky and a is main else a["hours"])
+            rows.append(f'<a class="ll-dial" href="{official.tel(a["phone"])}">'
+                        f'<span class="ic"></span><span><b>{e(a["name"])}</b><big>{e(a["phone"])}</big>'
+                        f'<small>{e(note)}</small></span></a>')
+        st.html("".join(rows))
+        if risky and (odd := official.unofficial_numbers(r)):
+            st.warning(t("call_not_official", numbers=", ".join(odd)))
+        st.caption(t("call_checked"))
 
 # ---- ask about this letter: speak or type a question, or tap a quick one
 history = st.session_state.setdefault(f"qa_{L['id']}_{ui.lang()}", [])   # this session only; never saved
