@@ -126,8 +126,10 @@ def _client_():
     return _client
 
 
-def _call(pages: list[dict], instructions: str, reviewed_safe: list[str] = ()) -> dict:
-    """The ONLY function that talks to the AI. It re-checks the text for personal details first."""
+def _call(pages: list[dict], instructions: str, reviewed_safe: list[str] = (), *,
+          system: str = None, schema: dict = None, max_tokens: int = 16000, effort: str = None) -> dict:
+    """The ONLY function that talks to the AI. It re-checks the text for personal details first.
+    Used for explaining a letter and for answering a question about it (ask.py)."""
     import anthropic
 
     safe_pages = pii.guard(pages, reviewed_safe)  # raises PrivacyHold if anything is uncertain
@@ -137,9 +139,9 @@ def _call(pages: list[dict], instructions: str, reviewed_safe: list[str] = ()) -
     extra = {} if MODEL.startswith("claude-haiku") else {"betas": [FALLBACK_BETA], "fallbacks": "default"}
     try:
         response = _client_().beta.messages.create(
-            model=MODEL, max_tokens=16000, system=SYSTEM,
+            model=MODEL, max_tokens=max_tokens, system=system or SYSTEM,
             thinking={"type": "adaptive"},
-            output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
+            output_config={"effort": effort or EFFORT, "format": {"type": "json_schema", "schema": schema or SCHEMA}},
             messages=[{"role": "user", "content": content}], **extra,
         )
     except anthropic.AuthenticationError as e:

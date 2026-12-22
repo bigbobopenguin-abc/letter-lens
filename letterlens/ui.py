@@ -574,6 +574,54 @@ def read_aloud(text: str, voice_lang: str | None = None) -> None:
             on_need_audio_change=asked, height="content")
 
 
+# ---------------------------------------------------------------- speak a question
+
+# The phone's own speech recognition turns speech into words in the browser. Only the words
+# come back to the app (no recording is sent to our server). Not every browser has it:
+# then the button explains, and the person can type instead.
+MIC_HTML = """<div class="mic"><button class="go"><span class="dot"></span><span class="t"></span></button><p class="m"></p></div>"""
+MIC_CSS = """
+.mic{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.mic .go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:72px;border:0;border-radius:22px;
+  background:#1E6E6A;color:#fff;font:700 20px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;padding:12px 18px}
+.mic .dot{width:30px;height:30px;flex:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v4'/%3E%3C/svg%3E")}
+.mic .go.on{background:#C8372D;animation:pulse 1.2s ease-in-out infinite}
+.mic .go:disabled{background:#E4D3C1;color:#5c534b;cursor:default}
+.mic .m{font-size:16px;color:#66636F;margin:8px 2px 0;line-height:1.4}.mic .m:empty{display:none}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #c8372d22}}
+@media(prefers-reduced-motion:reduce){.mic .go.on{animation:none}}
+"""
+MIC_JS = r"""
+export default function({ parentElement, data, setTriggerValue }) {
+  const go = parentElement.querySelector('.go'), t = parentElement.querySelector('.t'), msg = parentElement.querySelector('.m');
+  const { lang, words } = data;
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  t.textContent = words.mic;
+  if (!Rec) { go.disabled = true; msg.textContent = words.nomic; return; }
+  let rec = null, said = '';
+  const reset = () => { go.classList.remove('on'); t.textContent = words.mic; rec = null; };
+  go.onclick = () => {
+    if (rec) { rec.stop(); return; }                 // second tap: stop and send
+    said = ''; msg.textContent = '';
+    rec = new Rec(); rec.lang = lang; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    rec.onresult = e => { said = Array.from(e.results).map(r => r[0].transcript).join(' ').trim(); msg.textContent = '“' + said + '”'; };
+    rec.onerror = e => { msg.textContent = (e.error === 'not-allowed' || e.error === 'service-not-allowed') ? words.denied : (e.error === 'no-speech' ? '' : words.nomic); };
+    rec.onend = () => { reset(); if (said) setTriggerValue('heard', said); };
+    try { rec.start(); go.classList.add('on'); t.textContent = words.listening; } catch (err) { reset(); msg.textContent = words.nomic; }
+  };
+}
+"""
+_mic = st.components.v2.component("letter_lens_mic", html=MIC_HTML, css=MIC_CSS, js=MIC_JS)
+MIC_LANG = {"en": "en-SG", "zh": "zh-CN", "ms": "ms-MY", "ta": "ta-IN"}
+
+
+def listen(key: str) -> str | None:
+    """A big 'Tap and speak' button. Returns the words heard, once, on the run after speaking."""
+    words = {"mic": t("ask_mic"), "listening": t("ask_listening"), "nomic": t("ask_nomic"), "denied": t("ask_denied")}
+    res = _mic(key=key, data={"lang": MIC_LANG[lang()], "words": words}, on_heard_change=lambda: None, height="content")
+    return getattr(res, "heard", None)
+
+
 # ---------------------------------------------------------------- phone mock-up
 
 def phone_screen(spec: dict, values: dict) -> str:

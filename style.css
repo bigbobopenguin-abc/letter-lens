@@ -84,6 +84,13 @@ html,body,.stApp{font-size:16px}
 .stApp :is(.st-key-card_recent,.st-key-card_pending,.st-key-card_family_activity,.st-key-card_deadlines) h3{font:700 calc(var(--body)*1.15)/1.3 var(--font)!important;margin:0;padding-bottom:8px}
 .stApp .st-key-card_pending button{justify-content:flex-start;text-align:left}
 
+/* ask about this letter */
+.stApp .st-key-card_ask{border:2px solid var(--accent-line)!important}
+.stApp .st-key-ask_quick button{min-height:48px;border-radius:999px;padding:6px 16px}
+.stApp .st-key-ask_quick button p{font-size:calc(var(--body)*.85)!important}
+.stApp .ask-q{font-size:calc(var(--body)*.85);color:var(--muted);margin-top:14px}
+.stApp .ask-a{font-size:calc(var(--body)*1.05);line-height:1.55;background:var(--accent-soft);border-radius:4px 20px 20px 20px;padding:14px 16px;margin-top:6px;color:var(--ink)}
+
 /* small text pieces from ui.CSS */
 .stApp .ll-eyebrow{font-size:calc(var(--body)*.78);letter-spacing:.06em;color:var(--accent-ink);font-weight:700}
 .stApp .ll-section{font:700 calc(var(--body)*1.1)/1.3 var(--font);letter-spacing:0;text-transform:none;color:var(--ink);margin:18px 0 2px 2px}

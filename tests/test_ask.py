@@ -1,0 +1,41 @@
+"""Questions about a letter: personal details hidden, answers checked against the letter."""
+from letterlens import ask, samples
+from letterlens.i18n import tr
+
+
+def test_personal_details_in_a_question_are_hidden():
+    q = ask.hide_details("My NRIC is S1234567D and my number is 9123 4567, must I pay?")
+    assert "S1234567D" not in q and "9123 4567" not in q
+    assert "must I pay" in q
+
+
+def test_answers_only_count_as_from_the_letter_when_the_quote_is_real(monkeypatch):
+    r = samples.sample_result("payment", "en")
+    seen = {}
+
+    def fake_call(pages, instructions, reviewed_safe=(), **kw):
+        seen.update(pages=pages, instructions=instructions, kw=kw)
+        return {"answer": "Yes, pay $186.40 by 15 January 2027.", "quote": "full payment by 15 January 2027",
+                "covered": True, "pages": pages}
+    monkeypatch.setattr(ask, "_call", fake_call)
+    out = ask.ask(r, "Do I need to pay? My NRIC is S1234567D", "en")
+    assert out["covered"] and out["evidence"]["status"] == "verified"
+    assert "S1234567D" not in seen["instructions"]           # the question was masked before sending
+    assert seen["pages"] == r["pages"]                       # only the already-masked letter text
+    assert seen["kw"]["schema"] is ask.SCHEMA
+
+    def made_up(pages, instructions, reviewed_safe=(), **kw):
+        return {"answer": "A late fee of $50.", "quote": "a late fee of $50 applies", "covered": True, "pages": pages}
+    monkeypatch.setattr(ask, "_call", made_up)
+    assert not ask.ask(r, "Is there a late fee?", "en")["covered"]   # quote not in the letter
+
+
+def test_quick_questions_work_without_the_ai_in_every_language():
+    for lang in ("en", "zh", "ms", "ta"):
+        words = lambda key, **kw: tr(key, lang, **kw)
+        scam = ask.quick(samples.sample_result("scam", lang), "scam", words)
+        assert scam["answer"].startswith(tr("scam_high", lang)) and scam["covered"]
+        todo = ask.quick(samples.sample_result("payment", lang), "todo", words)
+        assert todo["answer"].startswith("1. ")
+        due = ask.quick(samples.sample_result("payment", lang), "deadline", words)
+        assert "186.40" in due["answer"] and due["covered"]

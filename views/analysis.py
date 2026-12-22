@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from letterlens import design, analysis, evidence, storage, ui
+from letterlens import ask, design, analysis, evidence, pii, storage, ui
 from letterlens.ui import e, md, t
 
 L = ui.current_letter()
@@ -65,6 +65,45 @@ with ui.card(f"scam_{scam['level']}", "🛡️ " + t("scam_title")):
                 whys = list(dict.fromkeys(ind.get("why") or t("whyr_" + kind) for ind in items))
                 for why in whys:
                     st.markdown(f"{t('scam_why')}: {md(why)}")
+
+# ---- ask about this letter: speak or type a question, or tap a quick one
+history = st.session_state.setdefault(f"qa_{L['id']}_{ui.lang()}", [])   # this session only; never saved
+with ui.card("ask", "🎤 " + t("ask_title")):
+    st.markdown(t("ask_hint"))
+    heard = ui.listen(f"mic_{L['id']}")
+    with st.container(key="ask_quick", horizontal=True, wrap=True, gap="small"):
+        for kind in ask.QUICK:
+            if st.button(t("ask_q_" + kind), key=f"askq_{kind}"):
+                history.append(ask.quick(r, kind, t))
+    with st.form(f"ask_form_{L['id']}", clear_on_submit=True, border=False):
+        typed = st.text_input(t("ask_type"), max_chars=300)
+        sent = st.form_submit_button(t("ask_send"), icon=":material/send:")
+    question = (heard or (typed if sent else "") or "").strip()
+    if question:
+        if not ui.ai_ready():
+            st.info(t("ask_needs_ai"))
+        else:
+            try:
+                with st.spinner(t("ask_thinking")):
+                    history.append(ask.ask(r, question, ui.lang()))
+            except pii.PrivacyHold as err:
+                st.warning(str(err))
+            except analysis.AnalysisError as err:
+                st.error(str(err))
+    for n, item in enumerate(reversed(history[-4:])):
+        st.markdown(f'<div class="ask-q">{e(t("ask_you"))}: “{ui.placeholders_html(item["question"])}”</div>'
+                    f'<div class="ask-a">{ui.placeholders_html(item["answer"])}</div>', unsafe_allow_html=True)
+        if item["covered"]:
+            ui.chips((t("b_stated"), "ok"))
+            ui.evidence_button(r, item, f"ask_{len(history) - n}")
+        elif item["source"] == "ai":
+            st.caption(t("ask_not_covered"))
+        if n == 0:
+            ui.read_aloud(item["answer"], ui.lang())
+    if history and st.button(t("ask_clear"), key="ask_clear", type="tertiary"):
+        history.clear()
+        st.rerun()
+    st.caption(t("ask_private"))
 
 # ---- the five questions
 ui.section(t("a_explain"))

@@ -32,7 +32,7 @@ PATTERNS = [
     ("ACCOUNT", re.compile(r"\b(?:A/C|Acct|Account|Policy|Customer|Member|Card|Bank account|CPF account)\s*(?:No\.?|Number|#)?\s*[:.]?\s*([A-Z0-9][A-Z0-9\- ]{3,22}\d)\b", re.I), 1),
     ("REF", re.compile(r"\b(?:Our ref|Your ref|Ref(?:erence)?|Case|Application|Invoice|Bill)\s*(?:No\.?|Number|#)?\s*[:.]\s*([A-Z0-9][A-Z0-9/\-]{3,24})\b", re.I), 1),
     ("ACCOUNT", re.compile(r"\b\d{3}-\d{5,6}-\d{1,3}\b"), 0),
-    ("PHONE", re.compile(r"(?<![\d$.,])(?:\+65[\s-]?)?[3689]\d{3}[\s-]?\d{4}(?![\d,.])"), 0),
+    ("PHONE", re.compile(r"(?<![\d$.,])(?:\+65[\s-]?)?[3689]\d{3}[\s-]?\d{4}(?!\d|[,.]\d)"), 0),
     ("DOB", re.compile(r"\b(?:Date of birth|DOB|Birth date)\s*[:.]?\s*([0-9A-Za-z ,/\-]{6,20}\d)", re.I), 1),
     ("PASSPORT", re.compile(r"\bPassport\s*(?:No\.?|Number)?\s*[:.]?\s*([A-Z]\d{7,8}[A-Z]?)\b", re.I), 1),
     ("NAME", re.compile(rf"\b{TITLES}\.?{SP}({NAME_WORD}(?:{SP}{NAME_WORD}){{0,4}})"), 1),
