@@ -27,11 +27,12 @@ design.heading(greeting, t("d_sub"), "hello")
 left, right = st.columns([1.15, 1], gap="medium")
 with left, st.container(key="dashboard_actions"):
     st.subheader(t("d_upload_t"), anchor=False)
-    if st.button(labels["camera"], icon=":material/photo_camera:", key="camera",
-                 type="primary", width="stretch"):
-        ui.go("upload", source="camera")
-    if st.button(labels["gallery"], icon=":material/image:", key="gallery", width="stretch"):
-        ui.go("upload", source="gallery")
+    with st.container(key="tiles", horizontal=True, gap="small"):
+        if st.button(labels["camera"], icon=":material/photo_camera:", key="camera",
+                     type="primary", width="stretch"):
+            ui.go("upload", source="camera")
+        if st.button(labels["gallery"], icon=":material/image:", key="gallery", width="stretch"):
+            ui.go("upload", source="gallery")
     if st.button(labels["demo"], icon=":material/description:", key="demo",
                  type="tertiary", width="stretch"):
         ui.go("upload", sample="payment")

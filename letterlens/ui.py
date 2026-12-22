@@ -407,10 +407,10 @@ SPEECH_HTML = """<div class="ra"><button class="play"></button><button class="pa
 
 SPEECH_CSS = """
 .ra{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
-.ra button{font:700 17px system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 18px;border-radius:999px;border:0;
+.ra button{font:700 17px system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 18px;border-radius:22px;border:0;
   cursor:pointer;margin:0 6px 6px 0;min-height:48px}
-.ra .play{background:#ffae74;color:#281c17;box-shadow:0 3px 9px #281c1722}
-.ra .s{background:#EFEAE0;color:#1F2421;display:none}
+.ra .play{background:#1E6E6A;color:#fff;box-shadow:none}
+.ra .s{background:#E3F1EF;color:#1E6E6A;display:none}
 .ra .m{font-size:15px;color:#752a17;margin:4px 0 0}
 .ra .m:empty{display:none}
 """
