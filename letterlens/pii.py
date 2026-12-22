@@ -32,7 +32,7 @@ PATTERNS = [
     ("ACCOUNT", re.compile(r"\b(?:A/C|Acct|Account|Policy|Customer|Member|Card|Bank account|CPF account)\s*(?:No\.?|Number|#)?\s*[:.]?\s*([A-Z0-9][A-Z0-9\- ]{3,22}\d)\b", re.I), 1),
     ("REF", re.compile(r"\b(?:Our ref|Your ref|Ref(?:erence)?|Case|Application|Invoice|Bill)\s*(?:No\.?|Number|#)?\s*[:.]\s*([A-Z0-9][A-Z0-9/\-]{3,24})\b", re.I), 1),
     ("ACCOUNT", re.compile(r"\b\d{3}-\d{5,6}-\d{1,3}\b"), 0),
-    ("PHONE", re.compile(r"(?<![\d$.,])(?:\+65[\s-]?)?[3689]\d{3}[\s-]?\d{4}(?!\d|[,.]\d)"), 0),
+    ("PHONE", re.compile(r"(?<![\d$.,])(?:\+65[\s-]?)?(?:[3689]\d{3}[\s-]?\d{4}|1[\s-]?800[\s-]?\d{3}[\s-]?\d{4})(?!\d|[,.]\d)"), 0),
     ("DOB", re.compile(r"\b(?:Date of birth|DOB|Birth date)\s*[:.]?\s*([0-9A-Za-z ,/\-]{6,20}\d)", re.I), 1),
     ("PASSPORT", re.compile(r"\bPassport\s*(?:No\.?|Number)?\s*[:.]?\s*([A-Z]\d{7,8}[A-Z]?)\b", re.I), 1),
     ("NAME", re.compile(rf"\b{TITLES}\.?{SP}({NAME_WORD}(?:{SP}{NAME_WORD}){{0,4}})"), 1),
@@ -44,10 +44,10 @@ ADDRESS_LINE = re.compile(
     r"\b\d+[A-Z]?\s+\w+(\s\w+)?\s(Road|Rd|Street|St|Avenue|Ave|Drive|Crescent|Close|Lane|Walk|Way|Ring|Link|Jalan|Lorong)\b)", re.I)
 CONTACT_CONTEXT = re.compile(
     r"(contact us|call us|call|hotline|helpline|enquir|reach us|visit (us|our)|our office|write to us|email us|"
-    r"tel\b|fax\b|website|for more information)", re.I)
+    r"tel\b|fax\b|website|for more information|speak to|talk to)", re.I)
 PERSONAL_LABEL = re.compile(r"(mobile|handphone|\bhp\b|home|your (phone|mobile|email|contact))[^\n]{0,12}$", re.I)
 DATE_LINE = re.compile(r"\b\d{1,2}\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\b", re.I)
-LONG_NUMBER = re.compile(r"(?<![\d$.,\[-])\d[\d -]{6,}\d(?![\d,.\]])")
+LONG_NUMBER = re.compile(r"(?<![\d$.,\[-])\d[\d -]{6,}\d(?![\d\]]|[,.]\d)")  # a full stop after is fine
 SIGN_OFF = re.compile(r"^(yours (faithfully|sincerely|truly)|regards|best regards|thank you)", re.I)
 HEADING_WORDS = re.compile(
     r"\b(reminder|notice|notification|charges|letter|subject|re:|council|ministry|board|authority|statement|"
@@ -69,7 +69,15 @@ class Finding:
 
 
 def _letterhead_end(text: str) -> int:
-    """Character offset where the letterhead ends: the first date line near the top."""
+    """Character offset where the letterhead ends: the first date line near the top.
+
+    Never past "Dear ...": anything after the greeting is the letter's body, not its letterhead.
+    """
+    dear = re.search(r"^Dear\b", text, re.M)
+    return min(_head_by_date(text), dear.start() if dear else len(text))
+
+
+def _head_by_date(text: str) -> int:
     pos = 0
     for i, line in enumerate(text.split("\n")):
         if i > 12:
@@ -108,6 +116,9 @@ def detect(page: int, text: str, ocr_confidence: float = 100.0) -> list[Finding]
         for m in rx.finditer(text):
             s, e = m.span(grp)
             if kind == "NAME" and GENERIC_GREETING.match(m.group(grp)):
+                continue
+            if kind == "PHONE" and re.sub(r"\D", "", m.group(0)).startswith("1800"):
+                add(s, e, kind, "keep", "toll_free")  # 1800 numbers belong to organisations, never to a person
                 continue
             if kind in ("PHONE", "EMAIL"):
                 official = _is_official(text, s, head)

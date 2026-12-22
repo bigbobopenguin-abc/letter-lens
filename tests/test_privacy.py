@@ -103,3 +103,35 @@ def test_default_model_and_fallbacks(monkeypatch):
     monkeypatch.setattr(analysis, "MODEL", "claude-haiku-5-5")
     analysis.analyse(samples.masked_pages("payment"), "en")
     assert "fallbacks" not in fake.sent[1]
+
+
+# ---- found by the 24-letter test (eval/), 22 Dec 2026
+
+def _sent(text):
+    pages = [{"page": 1, "text": text}]
+    return pii.guard(pii.apply(pages, pii.protect(pages)["findings"])[0])[0]["text"]
+
+
+def test_toll_free_hotline_is_kept_whole():
+    out = _sent("Dear Sir,\nFor enquiries, please call 1800 356 8300.\nThank you.")
+    assert "1800 356 8300." in out
+
+
+def test_home_address_after_greeting_is_never_letterhead():
+    out = _sent("HDB REBATE\n\nDear Mdm Ong Ah Lian,\nBlk 77 Redhill Close #04-21\nSingapore 150077\n\n"
+                "The offer ends on 31 December 2026.")
+    assert "Redhill" not in out and "150077" not in out
+
+
+def test_speak_to_us_number_is_kept():
+    out = _sent("Dear Patient,\nIf you need help, please speak to our social worker at 6222 3322.")
+    assert "6222 3322" in out
+
+
+def test_all_24_test_letters_pass_privacy():
+    from eval.run import privacy
+    from eval.letters import LETTERS
+    for letter in LETTERS:
+        result = privacy(letter)
+        assert not result["leaks"], letter["id"]
+        assert len(result["kept"]) == len(letter["official"]), letter["id"]

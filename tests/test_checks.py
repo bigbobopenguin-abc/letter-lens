@@ -81,3 +81,12 @@ def test_scam_sample_is_high_risk_and_has_no_letter_backed_actions():
 def test_appointment_if_no_action_is_not_stated():
     r = samples.sample_result("appointment", "zh")
     assert r["explain"]["if_no_action"]["tag"] == "not_stated"
+
+
+def test_official_sites_and_printed_card_labels_are_not_warnings():
+    from letterlens import safety
+    text = ("You can also apply online at www.chas.sg.\nCard Number: [CARD-1]\n"
+            "Renew through the Parking.sg app.")
+    assert safety.rule_findings([{"page": 1, "text": text}], "Ministry of Health") == []
+    scam = "Please enter your card number, CVV and OTP at https://tinyurl.com/x."
+    assert {f["type"] for f in safety.rule_findings([{"page": 1, "text": scam}], "")} >= {"sensitive_info", "suspicious_link"}

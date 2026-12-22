@@ -58,8 +58,12 @@ def links(text: str) -> list[str]:
     return hosts
 
 
+# Official government services whose websites do not end in gov.sg.
+OFFICIAL_NOT_GOV_SG = {"chas.sg", "parking.sg", "healthhub.sg", "lifesg.sg", "go.gov.sg"}
+
+
 def is_gov_sg(host: str) -> bool:
-    return host == "gov.sg" or host.endswith(".gov.sg")
+    return host == "gov.sg" or host.endswith(".gov.sg") or host in OFFICIAL_NOT_GOV_SG
 
 
 def rule_findings(pages: list[dict], sender: str) -> list[dict]:
@@ -68,7 +72,10 @@ def rule_findings(pages: list[dict], sender: str) -> list[dict]:
     for p in pages:
         for s in sentences(p["text"]):
             for kind, pattern, can_be_negated in RULES:
-                if pattern.search(s) and not (can_be_negated and NEGATION.search(s)):
+                m = pattern.search(s)
+                if m and kind == "sensitive_info" and re.match(r"\s*(No\.?|Number)?\s*:", s[m.end():]):
+                    continue  # a printed label such as "Card Number: [CARD-1]" is not a request
+                if m and not (can_be_negated and NEGATION.search(s)):
                     found.append({"type": kind, "quote": s, "page": p["page"], "source": "rule"})
             for host in links(s):
                 if host in SHORTENERS or not is_gov_sg(host):
