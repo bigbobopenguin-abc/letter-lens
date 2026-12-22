@@ -46,7 +46,9 @@ html,body,.stApp{font-size:16px}
 .stApp :is(.stButton,.stDownloadButton) button:hover,.stApp .stLinkButton a:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
 .stApp button[kind=primary],.stApp button[kind=primaryFormSubmit]{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:none}
 .stApp button[kind=primary]:hover,.stApp button[kind=primaryFormSubmit]:hover{background:#185B58;color:#fff;border-color:#185B58}
-.stApp button[kind^=tertiary]{background:transparent!important;border:0!important;color:var(--accent-ink)!important;text-decoration:underline;text-underline-offset:4px}
+.stApp button[kind^=tertiary]{background:transparent!important;border:0!important;color:var(--accent-ink)!important;text-decoration:none}
+.stApp button[kind^=tertiary] *{text-decoration:none}
+.stApp button[kind^=tertiary] p{text-decoration:underline!important;text-decoration-thickness:2px;text-underline-offset:5px}
 .stApp button:disabled{background:#F1ECE4!important;color:#8A8178!important;border-color:var(--line)!important;box-shadow:none!important}
 .stApp :is(button,a,summary):focus-visible,.stApp label:has(input:focus-visible){outline:3px solid #1E6E6A!important;outline-offset:3px}
 @media(hover:hover){.stApp :is(.stButton,.stDownloadButton) button:enabled:hover{transform:translateY(-1px)}}
