@@ -618,6 +618,8 @@ MIC_LANG = {"en": "en-SG", "zh": "zh-CN", "ms": "ms-MY", "ta": "ta-IN"}
 def listen(key: str) -> str | None:
     """A big 'Tap and speak' button. Returns the words heard, once, on the run after speaking."""
     words = {"mic": t("ask_mic"), "listening": t("ask_listening"), "nomic": t("ask_nomic"), "denied": t("ask_denied")}
+    # Streamlit refuses component keys containing "__"; letter ids are random and sometimes do.
+    key = "mic_" + hashlib.sha1(key.encode()).hexdigest()[:16]
     res = _mic(key=key, data={"lang": MIC_LANG[lang()], "words": words}, on_heard_change=lambda: None, height="content")
     return getattr(res, "heard", None)
 

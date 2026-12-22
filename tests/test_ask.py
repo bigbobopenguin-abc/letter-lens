@@ -50,3 +50,12 @@ def test_call_to_check_shows_real_numbers_not_the_letters():
     payment = samples.sample_result("payment", "en")
     assert official.call_list(payment) == []                    # a normal Town Council letter: nothing extra
     assert official.unofficial_numbers(payment) == ["6123 4567"]
+
+
+def test_microphone_key_is_safe_for_any_letter_id():
+    from unittest import mock
+    from letterlens import ui
+    with mock.patch.object(ui, "_mic") as mic, mock.patch.object(ui, "t", lambda k: k), \
+         mock.patch.object(ui, "lang", lambda: "en"):
+        ui.listen("mic_ab__cd")                      # letter ids are random and can contain "__"
+    assert "__" not in mic.call_args.kwargs["key"]
