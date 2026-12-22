@@ -1,6 +1,7 @@
 """What a family helper may see: only the parts the owner ticked. Never the photo, the
 full letter text or the NRIC."""
 
+import re
 from . import evidence
 
 FIELDS = ["summary", "actions", "deadlines", "amounts", "contacts", "scam", "refs"]
@@ -44,3 +45,28 @@ def whatsapp_text(view: dict, link: str = "") -> str:
     if link:
         lines += ["", link]
     return "\n".join(lines)
+
+
+def quick_message(letter: dict, words, fmt_date=lambda iso: iso) -> str:
+    """The text for "Send to family on WhatsApp" on the Explanation page.
+
+    Only the safe parts (summary, what to do, deadlines, scam warning) - never reference or account
+    numbers, contacts, the photo or the full letter. Any personal detail left in the wording is hidden
+    again before it leaves, as a second lock, and shown as "(in the letter)" instead of a code."""
+    from letterlens import ask                      # late import: ask imports analysis
+    view = shared_view(letter, DEFAULT_FIELDS)
+    lines = [words("wa_ask")]
+    if view.get("scam", "low") != "low":
+        lines.append(words("wa_scam"))
+    lines += ["", f"🔍 {view['title']} ({view['sender']})"] + view.get("summary", [])
+    for a in view.get("actions", []):
+        line = f"{'✅' if a['done'] else '⬜'} {a['title']}"
+        d = a.get("deadline") or {}
+        if d.get("status") == "confirmed" and d.get("date"):
+            y, _, day = d["date"].split("-")
+            if not (y in a["title"] and str(int(day)) in a["title"]):   # date not already in the step
+                line += f" — 📅 {fmt_date(d['date'])}"
+        lines.append(line)
+    lines += ["", "— Letter Lens"]
+    text = ask.hide_details("\n".join(lines))
+    return re.sub(r"\[[A-Z]+(?:-\d+)?\]", words("wa_hidden"), text)

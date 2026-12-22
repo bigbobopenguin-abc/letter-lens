@@ -1,3 +1,4 @@
+import re
 """Questions about a letter: personal details hidden, answers checked against the letter."""
 from letterlens import ask, samples
 from letterlens.i18n import tr
@@ -59,3 +60,19 @@ def test_microphone_key_is_safe_for_any_letter_id():
          mock.patch.object(ui, "lang", lambda: "en"):
         ui.listen("mic_ab__cd")                      # letter ids are random and can contain "__"
     assert "__" not in mic.call_args.kwargs["key"]
+
+
+def test_whatsapp_summary_shares_only_safe_parts():
+    from letterlens import family, i18n
+    for name in ("scam", "payment", "appointment"):
+        for lg in ("en", "zh", "ms", "ta"):
+            r = samples.sample_result(name, lg)
+            msg = family.quick_message({"result": r, "done": []}, lambda k: i18n.tr(k, lg))
+            assert i18n.tr("wa_ask", lg) in msg
+            assert not re.search(r"\[[A-Z]+-\d+\]", msg)                  # no masking codes
+            assert not re.search(r"\b[STFGM]\d{7}[A-Z]\b", msg)            # no NRIC
+            assert not re.search(r"\b[3689]\d{3} ?\d{4}\b", msg)           # no phone numbers
+            for d in r["details"]:
+                if d["kind"] in ("reference", "account"):
+                    assert d["value"] not in msg                           # no reference/account numbers
+            assert (i18n.tr("wa_scam", lg) in msg) == (r["scam"]["level"] != "low")

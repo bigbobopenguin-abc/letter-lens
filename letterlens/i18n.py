@@ -477,6 +477,18 @@ S = {
     # online voice fallback
     "fetching": ("Getting an online voice…", "正在获取在线语音……", "Mendapatkan suara dalam talian…", "இணையக் குரலைப் பெறுகிறது…"),
     "tap_again": ("Ready. Tap 🔊 again to listen.", "准备好了。再按 🔊 收听。", "Sedia. Tekan 🔊 sekali lagi untuk mendengar.", "தயார். கேட்க 🔊 மீண்டும் அழுத்தவும்."),
+    # ---- send to family on WhatsApp (Explanation page)
+    "wa_title": ("Send to family on WhatsApp", "用 WhatsApp 发给家人", "Hantar kepada keluarga di WhatsApp", "குடும்பத்தினருக்கு WhatsApp-இல் அனுப்பு"),
+    "wa_hint": ("This is exactly what will be sent. You choose who gets it in WhatsApp.",
+                "这就是会发送的内容。您在 WhatsApp 里选择发给谁。",
+                "Inilah yang akan dihantar. Anda pilih penerima dalam WhatsApp.",
+                "அனுப்பப்படுவது இதுதான். யாருக்கு அனுப்புவது என்பதை WhatsApp-இல் நீங்களே தேர்வு செய்யலாம்."),
+    "wa_hidden": ("(in the letter)", "（见信）", "(dalam surat)", "(கடிதத்தில்)"),
+    "wa_ask": ("Can you help me check this letter?", "你可以帮我看看这封信吗？", "Boleh tolong saya semak surat ini?", "இந்தக் கடிதத்தைச் சரிபார்க்க உதவ முடியுமா?"),
+    "wa_scam": ("⚠️ Letter Lens thinks this may be a scam. I will not pay or click anything until you check.",
+                "⚠️ Letter Lens 认为这可能是诈骗。你确认之前，我不会付钱或点击任何链接。",
+                "⚠️ Letter Lens rasa ini mungkin penipuan. Saya tidak akan bayar atau klik apa-apa sehingga awak semak.",
+                "⚠️ இது மோசடியாக இருக்கலாம் என்று Letter Lens கருதுகிறது. நீங்கள் சரிபார்க்கும் வரை நான் பணம் செலுத்தவோ எதையும் அழுத்தவோ மாட்டேன்."),
     # ---- call to check (official numbers)
     "call_title": ("Call to check", "打电话核实", "Telefon untuk semak", "அழைத்துச் சரிபார்க்கவும்"),
     "call_risky": ("Use these official numbers. Do not call a number printed in this letter.",

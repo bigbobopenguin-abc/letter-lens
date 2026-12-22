@@ -2,7 +2,9 @@
 
 import streamlit as st
 
-from letterlens import ask, design, analysis, evidence, official, pii, storage, ui
+from urllib.parse import quote
+
+from letterlens import ask, design, analysis, evidence, family, official, pii, storage, ui
 from letterlens.ui import e, md, t
 
 L = ui.current_letter()
@@ -174,6 +176,14 @@ spoken = " ".join([r["sender"]["name"] + "."] + [r["explain"][k]["text"] for k i
                   + [s["title"] + "." for s in r["steps"]])
 with ui.card("listen"):
     ui.read_aloud(spoken, r["lang"])
+
+# ---- send to family on WhatsApp: preview first, the person picks the contact in WhatsApp
+message = family.quick_message(L, t, ui.fmt_date)
+with ui.card("wa", "💬 " + t("wa_title")):
+    st.markdown(t("wa_hint"))
+    st.html(f'<div class="ll-wa">{e(message)}</div>')
+    st.link_button(t("f_send_wa"), "https://wa.me/?text=" + quote(message), type="primary", use_container_width=True)
+    st.caption("🔒 " + t("f_never"))
 
 # ---- original (hidden) text with evidence highlighted
 ui.section(t("a_original"))
