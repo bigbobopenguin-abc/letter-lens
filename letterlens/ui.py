@@ -431,9 +431,27 @@ export default function({ parentElement, data, setTriggerValue }) {
   function voices() { return new Promise(done => { if (!synth) return done([]); const now = synth.getVoices();
     if (now.length) return done(now); synth.onvoiceschanged = () => done(synth.getVoices());
     setTimeout(() => done(synth.getVoices()), 1500); }); }
+  // Pick the most natural-sounding voice for the language, not just the first one the phone lists.
+  // Natural / neural / premium / enhanced voices first; joke voices (Zarvox, Bells...) and eSpeak never.
+  const SILLY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|grandma|grandpa|rocko|shelley|sandy|flo\b|eddy|reed|espeak/i;
+  const GOOD = /samantha|daniel|karen|moira|tessa|serena|kate|oliver|aaron|nicky|arthur|martha|catherine|gordon|siri|aria|jenny|sonia|ryan|libby|luna|wayne|tingting|meijia|yating|lekha|amira/i;
+  function score(v, rank) { const n = v.name;
+    if (SILLY.test(n)) return -1;
+    let s = 50 - rank * 4;                                   // the app's language order (en-SG, en-GB, en-US...)
+    if (/natural|neural/i.test(n)) s += 120;
+    if (/premium/i.test(n)) s += 110;
+    if (/enhanced|online/i.test(n)) s += 90;
+    if (/google/i.test(n)) s += 60;
+    if (GOOD.test(n)) s += 40;
+    if (/compact/i.test(n)) s -= 40;
+    return s; }
   function pick(list) { const norm = v => v.lang.toLowerCase().replace('_', '-');
-    for (const want of langs) { const exact = list.find(v => norm(v) === want); if (exact) return exact;
-      const near = list.find(v => norm(v).split('-')[0] === want.split('-')[0]); if (near) return near; } return null; }
+    let best = null, top = -1;
+    for (const v of list) { const l = norm(v);
+      let rank = langs.indexOf(l);
+      if (rank < 0) { const base = langs.findIndex(w => w.split('-')[0] === l.split('-')[0]); if (base < 0) continue; rank = langs.length; }
+      const s = score(v, rank); if (s > top) { top = s; best = v; } }
+    return best; }
   function pieces(s) { const out = [];
     for (const line of s.split(/\n+/)) {
       const marked = line.replace(/([.!?])\s+/g, '$1\u0001').replace(/([。！？।])/g, '$1\u0001');
