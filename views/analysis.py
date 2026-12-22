@@ -21,13 +21,14 @@ if r["lang"] != ui.lang():
         st.markdown(t("a_lang_changed", lang=ui.LANG_LABELS[r["lang"]]))
         if r["source"] != "sample" and ui.ai_ready():
             if st.button(t("a_reexplain", lang=ui.LANG_LABELS[ui.lang()]), type="primary"):
-                st.session_state.pop(f"relang_{L['id']}_{ui.lang()}", None)   # a tap always tries again
-            try:
-                with st.spinner(t("a_translating", lang=ui.LANG_LABELS[ui.lang()])):
-                    if ui.explain_again(L):
-                        st.rerun()
-            except Exception as err:  # message is safe: no letter text in it
-                st.error(str(err) if isinstance(err, analysis.AnalysisError) else t("pv_hold"))
+                try:
+                    with st.spinner(t("a_translating", lang=ui.LANG_LABELS[ui.lang()])):
+                        if ui.explain_again(L, retry=True):
+                            st.rerun()
+                except Exception:
+                    pass
+            if problem := st.session_state.get(f"relang_failed_{L['id']}_{ui.lang()}"):
+                st.error(problem)
 
 # ---- header
 sender_ok = evidence.is_backed(r["sender"]["evidence"])

@@ -10,19 +10,6 @@ from words import COPY
 
 state = st.session_state
 letters = ui.letters()
-# Uploaded letters explained in another language: explain the recent ones again now, so
-# Home isn't a mix of languages (samples and earlier explanations already switched above).
-stale = [L for L in letters[:6] if L["result"].get("lang") != ui.lang() and L["result"].get("source") != "sample"]
-if stale and ui.ai_ready():
-    changed = False
-    with st.spinner(t("a_translating", lang=ui.LANG_LABELS[ui.lang()])):
-        for L in stale:
-            try:
-                changed = bool(ui.explain_again(L)) or changed
-            except Exception:   # keep Home working; the letter page shows why if it fails again
-                pass
-    if changed:
-        letters = ui.letters()
 deadlines = [d for d in ui.letter_deadlines(letters) if not d["done"]]
 pending = [(letter, i, step) for letter in letters
            for i, step in enumerate(letter["result"]["steps"]) if i not in letter["done"]]

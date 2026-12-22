@@ -102,37 +102,62 @@ def in_language(L: dict) -> dict:
     return {**L, "result": new}
 
 
-def explain_again(L: dict) -> dict | None:
+def explain_again(L: dict, retry: bool = False) -> dict | None:
     """An uploaded letter explained in another language: ask the AI again, in the app's
     language, from the already-hidden text (the privacy check runs again inside analyse()).
-    Tried once per letter and language each visit, so a failure can't loop. None if not needed."""
+    A letter is only marked after a real failure (so leaving the page mid-way just means it
+    is tried again next time), and a failed one waits for a tap. None if nothing was done."""
     r, want = L["result"], lang()
     if r.get("lang") == want or r.get("source") == "sample" or not r.get("pages") or not ai_ready():
         return None
-    tried = f"relang_{L['id']}_{want}"
-    if st.session_state.get(tried):
+    failed = f"relang_failed_{L['id']}_{want}"
+    if st.session_state.get(failed) and not retry:
         return None
-    st.session_state[tried] = True
     from . import analysis
-    new = analysis.analyse(r["pages"], want, r.get("reviewed_safe", []))
+    try:
+        new = analysis.analyse(r["pages"], want, r.get("reviewed_safe", []))
+    except Exception as err:   # the message is safe: no letter text in it
+        st.session_state[failed] = str(err) if isinstance(err, analysis.AnalysisError) else t("pv_hold")
+        raise
+    st.session_state.pop(failed, None)
     new["privacy"] = r.get("privacy")
     new = with_versions(new, r)
     storage.swap_result(space(), L["id"], new)
     return {**L, "result": new}
 
 
-def letters() -> list[dict]:
-    """All this household's letters, each in the app's language where possible."""
-    return [in_language(L) for L in storage.list_letters(space())]
+def _translate(items: list[dict]) -> list[dict]:
+    """Uploaded letters still in another language: explain them again now (with a spinner),
+    so no page shows a mix of languages. Failures are kept for the letter page to show."""
+    stale = [L for L in items if L["result"].get("lang") != lang() and L["result"].get("source") != "sample"
+             and not st.session_state.get(f"relang_failed_{L['id']}_{lang()}")]
+    if not stale or not ai_ready():
+        return items
+    done = {}
+    with st.spinner(t("a_translating", lang=LANG_LABELS[lang()])):
+        for L in stale:
+            try:
+                if new := explain_again(L):
+                    done[L["id"]] = new
+            except Exception:   # noted in session state; the letter page shows the message
+                pass
+    return [done.get(L["id"], L) for L in items]
+
+
+def letters(recent: int = 6) -> list[dict]:
+    """All this household's letters, each in the app's language (the most recent few are
+    explained again by the AI if needed; older ones when opened)."""
+    items = [in_language(L) for L in storage.list_letters(space())]
+    return _translate(items[:recent]) + items[recent:]
 
 
 def current_letter() -> dict | None:
-    """The letter named in the link (?letter=...), or the one last opened."""
+    """The letter named in the link (?letter=...), or the one last opened, in the app's language."""
     letter_id = st.query_params.get("letter") or st.session_state.get("letter")
     L = storage.get_letter(space(), letter_id) if letter_id else None
     if L:
         st.session_state["letter"] = L["id"]
-        L = in_language(L)
+        L = _translate([in_language(L)])[0]
     return L
 
 

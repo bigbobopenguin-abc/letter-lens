@@ -120,6 +120,43 @@ class LetterFlow(unittest.TestCase):
             self.assertFalse(self.app.exception)
         self.assertEqual(calls, ["zh"])          # explained again once, not on every visit
 
+    def test_todo_page_translates_an_uploaded_letter(self):
+        from letterlens import analysis, samples
+        space = self.app.session_state["space"]
+        def explained(lang):
+            r = samples.sample_result("scam", lang); r["source"] = "upload"; r.pop("sample", None)
+            return r
+        letter = storage.save_letter(space, explained("en"))
+        with patch.object(ui, "ai_ready", return_value=True), \
+             patch.object(analysis, "analyse", lambda pages, lang, reviewed=(): explained(lang)):
+            self.open_settings()
+            self.app.radio(key="lang_settings").set_value(ui.LANG_LABELS["zh"]).run()
+            self.app.session_state["letter"] = letter
+            self.app.switch_page("views/plan.py").run()     # straight to To-do, not via Home
+            self.assertFalse(self.app.exception)
+        self.assertEqual(storage.get_letter(space, letter)["result"]["lang"], "zh")
+
+    def test_failed_translation_waits_for_a_tap(self):
+        from letterlens import analysis, samples
+        space = self.app.session_state["space"]
+        r = samples.sample_result("scam", "en"); r["source"] = "upload"; r.pop("sample", None)
+        letter = storage.save_letter(space, r)
+        calls = []
+        def failing(pages, lang, reviewed=()):
+            calls.append(lang)
+            raise analysis.AnalysisError("Try again later.")
+        with patch.object(ui, "ai_ready", return_value=True), patch.object(analysis, "analyse", failing):
+            self.open_settings()
+            self.app.radio(key="lang_settings").set_value(ui.LANG_LABELS["zh"]).run()
+            self.app.switch_page("views/dashboard.py").run()
+            self.app.switch_page("views/dashboard.py").run()
+            self.assertFalse(self.app.exception)
+            self.app.session_state["letter"] = letter
+            self.app.switch_page("views/analysis.py").run()
+            self.assertFalse(self.app.exception)
+            self.assertEqual(calls, ["zh"])      # not retried on every visit after a failure
+            self.assertIn("Try again later.", [e.value for e in self.app.error])
+
     def test_home_letter_navigation(self):
         space = self.app.session_state["space"]
         self.assertIsNone(storage.navigation_letter(space, None))
