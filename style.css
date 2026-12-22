@@ -118,8 +118,14 @@ html,body,.stApp{font-size:16px}
 /* ---------- choice pills (language, size, speed) */
 .stApp label[data-testid=stRadioOption]{background:#fff;border:1.5px solid var(--line2);border-radius:999px;padding:6px 14px;min-height:44px;display:flex;align-items:center}
 .stApp label[data-testid=stRadioOption] p{font-size:calc(var(--body)*.9)!important;color:var(--ink)!important;font-weight:700}
-.stApp label[data-testid=stRadioOption][data-selected=true],.stApp label[data-testid=stRadioOption]:has(input:checked){background:var(--accent);border-color:var(--accent)}
-.stApp label[data-testid=stRadioOption][data-selected=true] p,.stApp label[data-testid=stRadioOption]:has(input:checked) p{color:#fff!important}
+/* the picked choice: light teal box, teal edge and a tick. Only real actions are solid teal. */
+.stApp label[data-testid=stRadioOption][data-selected=true],.stApp label[data-testid=stRadioOption]:has(input:checked),
+.stApp div[class*="st-key-choice_on_"] button{background:var(--accent-soft)!important;border:2.5px solid var(--accent)!important;box-shadow:none}
+.stApp label[data-testid=stRadioOption][data-selected=true] p,.stApp label[data-testid=stRadioOption]:has(input:checked) p,
+.stApp div[class*="st-key-choice_on_"] button p{color:#174F4C!important}
+.stApp label[data-testid=stRadioOption][data-selected=true] p::before,.stApp label[data-testid=stRadioOption]:has(input:checked) p::before,
+.stApp div[class*="st-key-choice_on_"] button p::before{content:"✓";display:inline-grid;place-items:center;width:1.3em;height:1.3em;margin-right:.45em;
+  border-radius:99px;background:var(--accent);color:#fff;font-size:.85em;vertical-align:.08em}
 /* first screen (name + language): big tiles, two per row */
 .stApp .st-key-onboarding{background:var(--paper);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:clamp(18px,4vw,30px);gap:20px}
 .st-key-onboarding [role=radiogroup]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

@@ -39,11 +39,13 @@ def _finish() -> None:
 
 
 def _choices(options: dict, field: str, current, key: str, next_step: int | None = None) -> None:
-    """One full-width button per option; the current one is filled in."""
+    """One full-width button per option; the current one gets a light box and a tick,
+    so it never looks like the solid "Next" button."""
     for value, label in options.items():
-        st.button(label, key=f"{key}_{value}", width="stretch",
-                  type="primary" if value == current else "secondary",
-                  on_click=_pick, args=(field, value, next_step))
+        picked = value == current
+        with st.container(key=("choice_on_" if picked else "choice_") + f"{key}_{value}"):
+            st.button(label, key=f"{key}_{value}", width="stretch",
+                      on_click=_pick, args=(field, value, next_step))
 
 
 def _nav(back: int | None, next_step: int | None) -> None:
