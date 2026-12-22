@@ -477,6 +477,61 @@ S = {
     # online voice fallback
     "fetching": ("Getting an online voice…", "正在获取在线语音……", "Mendapatkan suara dalam talian…", "இணையக் குரலைப் பெறுகிறது…"),
     "tap_again": ("Ready. Tap 🔊 again to listen.", "准备好了。再按 🔊 收听。", "Sedia. Tekan 🔊 sekali lagi untuk mendengar.", "தயார். கேட்க 🔊 மீண்டும் அழுத்தவும்."),
+    # ---- about page (welcome.py): problem, privacy flow, limits, team
+    "f5_t": ("Ask by voice", "用说话提问", "Tanya dengan suara", "குரலில் கேளுங்கள்"),
+    "f5_d": ("Tap the mic and ask about your letter. Answers come only from the letter.",
+             "按下麦克风，问关于信的问题。回答只来自信的内容。",
+             "Tekan mikrofon dan tanya tentang surat anda. Jawapan hanya daripada surat.",
+             "மைக்கை அழுத்தி உங்கள் கடிதம் பற்றிக் கேளுங்கள். பதில்கள் கடிதத்திலிருந்து மட்டுமே."),
+    "f6_t": ("Call the real number", "打真正的号码", "Telefon nombor sebenar", "உண்மையான எண்ணை அழையுங்கள்"),
+    "f6_d": ("One tap to call ScamShield or the real agency — never a number printed in a suspicious letter.",
+             "一按就能打给 ScamShield 或真正的机构——绝不打可疑信上印的号码。",
+             "Satu tekan untuk telefon ScamShield atau agensi sebenar — bukan nombor dalam surat yang mencurigakan.",
+             "ஒரே தட்டலில் ScamShield அல்லது உண்மையான அமைப்பை அழைக்கலாம் — சந்தேகமான கடிதத்தில் உள்ள எண்ணை அல்ல."),
+    "ab_problem_t": ("The problem", "问题", "Masalahnya", "பிரச்சினை"),
+    "ab_problem": ("Official letters in Singapore are usually in English and full of hard words. Many older people read Chinese, Malay or Tamil more easily. "
+                   "They often wait for family to explain, or guess — and scammers send fake letters that look official.",
+                   "新加坡的官方信件多数是英文，用词又难。很多年长者看中文、马来文或淡米尔文比较容易。"
+                   "他们常常要等家人解释，或者只能猜——而骗子会寄看起来很正式的假信。",
+                   "Surat rasmi di Singapura biasanya dalam bahasa Inggeris dan penuh perkataan sukar. Ramai warga emas lebih mudah membaca bahasa Cina, Melayu atau Tamil. "
+                   "Mereka sering menunggu keluarga menerangkan, atau meneka — dan penipu menghantar surat palsu yang kelihatan rasmi.",
+                   "சிங்கப்பூரில் அதிகாரப்பூர்வக் கடிதங்கள் பெரும்பாலும் ஆங்கிலத்தில், கடினமான சொற்களுடன் இருக்கும். பல முதியவர்களுக்குச் சீனம், மலாய் அல்லது தமிழ் படிப்பது எளிது. "
+                   "அவர்கள் குடும்பத்தினர் விளக்கும் வரை காத்திருக்கிறார்கள், அல்லது ஊகிக்கிறார்கள் — மோசடிக்காரர்கள் அதிகாரப்பூர்வமாகத் தோன்றும் போலிக் கடிதங்களை அனுப்புகிறார்கள்."),
+    "ab_privacy_t": ("How your letter stays private", "我们怎样保护您的信", "Bagaimana surat anda kekal peribadi", "உங்கள் கடிதம் எப்படித் தனிப்பட்டதாக இருக்கிறது"),
+    "ab_p1_t": ("Read on our server", "在我们的服务器上读取", "Dibaca di pelayan kami", "எங்கள் சர்வரில் படிக்கப்படுகிறது"),
+    "ab_p1": ("Free, open-source software (Tesseract) reads the words. No AI sees your photo.",
+              "由免费开源软件（Tesseract）读出文字。没有 AI 会看到您的照片。",
+              "Perisian sumber terbuka percuma (Tesseract) membaca perkataan. Tiada AI melihat gambar anda.",
+              "இலவசத் திறந்த மூல மென்பொருள் (Tesseract) சொற்களைப் படிக்கிறது. எந்த AI-யும் உங்கள் படத்தைப் பார்ப்பதில்லை."),
+    "ab_p2_t": ("Photo deleted", "照片删除", "Gambar dipadam", "படம் நீக்கப்படுகிறது"),
+    "ab_p2": ("The photo is deleted as soon as the words are read. It is never saved.",
+              "读完文字后，照片立刻删除，从不保存。",
+              "Gambar dipadam sebaik sahaja perkataan dibaca. Ia tidak pernah disimpan.",
+              "சொற்கள் படிக்கப்பட்டவுடன் படம் நீக்கப்படுகிறது. அது ஒருபோதும் சேமிக்கப்படுவதில்லை."),
+    "ab_p3_t": ("Personal details hidden", "隐藏个人资料", "Butiran peribadi disembunyikan", "தனிப்பட்ட விவரங்கள் மறைக்கப்படுகின்றன"),
+    "ab_p3": ("NRIC, phone, address, account and reference numbers are replaced with codes. If we are not sure, you check first.",
+              "身份证号、电话、地址、账号和参考号码都换成代码。如果我们不确定，会先请您检查。",
+              "NRIC, telefon, alamat, nombor akaun dan rujukan diganti dengan kod. Jika kami tidak pasti, anda semak dahulu.",
+              "NRIC, தொலைபேசி, முகவரி, கணக்கு மற்றும் குறிப்பு எண்கள் குறியீடுகளால் மாற்றப்படுகின்றன. உறுதியில்லை என்றால், முதலில் நீங்கள் சரிபார்க்கலாம்."),
+    "ab_p4_t": ("Only hidden text goes to the AI", "只有隐藏后的文字给 AI", "Hanya teks tersembunyi dihantar kepada AI", "மறைக்கப்பட்ட உரை மட்டுமே AI-க்குச் செல்கிறது"),
+    "ab_p4": ("Claude (by Anthropic) explains it. Every answer must quote the letter, and we check each quote is really there.",
+              "由 Claude（Anthropic 公司）解释。每个回答都要引用信的原文，我们会检查引文是否真的在信里。",
+              "Claude (oleh Anthropic) menerangkannya. Setiap jawapan mesti memetik surat, dan kami semak setiap petikan memang ada.",
+              "Claude (Anthropic நிறுவனம்) அதை விளக்குகிறது. ஒவ்வொரு பதிலும் கடிதத்தை மேற்கோள் காட்ட வேண்டும்; ஒவ்வொரு மேற்கோளும் உண்மையில் உள்ளதா என்று சரிபார்க்கிறோம்."),
+    "ab_limits_t": ("What Letter Lens cannot do", "Letter Lens 做不到的事", "Apa yang Letter Lens tidak boleh buat", "Letter Lens செய்ய முடியாதவை"),
+    "ab_limits": ("- It is not legal or financial advice.\n- AI can make mistakes. For anything important, check with the organisation using its official number.\n"
+                  "- Letter Lens never asks for your Singpass password, OTP or bank password. Never give these to anyone.\n- Not sure a letter is real? Call the ScamShield Helpline at **1799**.",
+                  "- 这不是法律或理财建议。\n- AI 可能会出错。重要的事，请用官方号码向机构确认。\n"
+                  "- Letter Lens 绝不会问您的 Singpass 密码、OTP 或银行密码。不要把这些告诉任何人。\n- 不确定信是不是真的？打 ScamShield 热线 **1799**。",
+                  "- Ini bukan nasihat undang-undang atau kewangan.\n- AI boleh tersilap. Untuk perkara penting, semak dengan organisasi melalui nombor rasminya.\n"
+                  "- Letter Lens tidak pernah meminta kata laluan Singpass, OTP atau kata laluan bank anda. Jangan berikan kepada sesiapa.\n- Tidak pasti surat itu benar? Telefon Talian ScamShield di **1799**.",
+                  "- இது சட்ட அல்லது நிதி ஆலோசனை அல்ல.\n- AI தவறு செய்யலாம். முக்கியமானவற்றை அந்த அமைப்பின் அதிகாரப்பூர்வ எண்ணில் சரிபார்க்கவும்.\n"
+                  "- Letter Lens உங்கள் Singpass கடவுச்சொல், OTP அல்லது வங்கிக் கடவுச்சொல்லை ஒருபோதும் கேட்காது. இவற்றை யாருக்கும் கொடுக்காதீர்கள்.\n- கடிதம் உண்மையா என்று சந்தேகமா? ScamShield உதவி எண் **1799**-ஐ அழைக்கவும்."),
+    "ab_team_t": ("Who made it", "谁做的", "Siapa yang membuatnya", "இதை உருவாக்கியவர்கள்"),
+    "ab_team": ("Letter Lens was made by a team of university students for the YAI Singapore Youth AI Hackathon (AI for Good), inspired by our own grandparents and parents.",
+                "Letter Lens 是一群大学生为 YAI 新加坡青年 AI 黑客松（AI for Good）制作的，灵感来自我们自己的祖父母和父母。",
+                "Letter Lens dibuat oleh sekumpulan pelajar universiti untuk YAI Singapore Youth AI Hackathon (AI for Good), diilhamkan oleh datuk nenek dan ibu bapa kami sendiri.",
+                "Letter Lens-ஐ YAI சிங்கப்பூர் இளைஞர் AI ஹேக்கத்தான் (AI for Good) போட்டிக்காக, எங்கள் தாத்தா பாட்டிகள், பெற்றோரால் ஈர்க்கப்பட்டு, பல்கலைக்கழக மாணவர் குழு உருவாக்கியது."),
     # ---- send to family on WhatsApp (Explanation page)
     "wa_title": ("Send to family on WhatsApp", "用 WhatsApp 发给家人", "Hantar kepada keluarga di WhatsApp", "குடும்பத்தினருக்கு WhatsApp-இல் அனுப்பு"),
     "wa_hint": ("This is exactly what will be sent. You choose who gets it in WhatsApp.",
