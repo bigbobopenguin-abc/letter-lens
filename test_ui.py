@@ -94,6 +94,32 @@ class LetterFlow(unittest.TestCase):
         self.assertEqual(letter["result"]["lang"], "en")
         self.assertIn("zh", letter["result"]["versions"])
 
+    def test_uploaded_letter_follows_the_language(self):
+        """An uploaded (not sample) letter explained in English, then the app switched to Chinese."""
+        from letterlens import analysis, i18n, samples
+        self.assertIn("English", i18n.tr("a_lang_changed", "zh", lang="English"))   # used to raise TypeError
+        space = self.app.session_state["space"]
+        def explained(lang):
+            r = samples.sample_result("scam", lang)
+            r["source"] = "upload"
+            r.pop("sample", None)
+            return r
+        letter = storage.save_letter(space, explained("en"))
+        calls = []
+        def fake_analyse(pages, lang, reviewed=()):
+            calls.append(lang)
+            return explained(lang)
+        with patch.object(ui, "ai_ready", return_value=True), patch.object(analysis, "analyse", fake_analyse):
+            self.open_settings()
+            self.app.radio(key="lang_settings").set_value(ui.LANG_LABELS["zh"]).run()
+            self.app.switch_page("views/dashboard.py").run()
+            self.assertFalse(self.app.exception)
+            self.assertEqual(storage.get_letter(space, letter)["result"]["lang"], "zh")
+            self.app.session_state["letter"] = letter
+            self.app.switch_page("views/analysis.py").run()
+            self.assertFalse(self.app.exception)
+        self.assertEqual(calls, ["zh"])          # explained again once, not on every visit
+
     def test_home_letter_navigation(self):
         space = self.app.session_state["space"]
         self.assertIsNone(storage.navigation_letter(space, None))

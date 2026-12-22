@@ -102,6 +102,25 @@ def in_language(L: dict) -> dict:
     return {**L, "result": new}
 
 
+def explain_again(L: dict) -> dict | None:
+    """An uploaded letter explained in another language: ask the AI again, in the app's
+    language, from the already-hidden text (the privacy check runs again inside analyse()).
+    Tried once per letter and language each visit, so a failure can't loop. None if not needed."""
+    r, want = L["result"], lang()
+    if r.get("lang") == want or r.get("source") == "sample" or not r.get("pages") or not ai_ready():
+        return None
+    tried = f"relang_{L['id']}_{want}"
+    if st.session_state.get(tried):
+        return None
+    st.session_state[tried] = True
+    from . import analysis
+    new = analysis.analyse(r["pages"], want, r.get("reviewed_safe", []))
+    new["privacy"] = r.get("privacy")
+    new = with_versions(new, r)
+    storage.swap_result(space(), L["id"], new)
+    return {**L, "result": new}
+
+
 def letters() -> list[dict]:
     """All this household's letters, each in the app's language where possible."""
     return [in_language(L) for L in storage.list_letters(space())]

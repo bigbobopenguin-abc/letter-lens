@@ -238,6 +238,7 @@ S = {
                      "照片读取后已删除。这是我们读到的文字，个人资料已隐藏，证据已标出。",
                      "Gambar dipadam selepas dibaca. Ini teks yang kami baca, dengan butiran peribadi disembunyikan dan bukti diserlahkan.",
                      "படித்த பின் படம் நீக்கப்பட்டது. இது நாங்கள் படித்த உரை; தனிப்பட்ட விவரங்கள் மறைக்கப்பட்டு, ஆதாரங்கள் குறிக்கப்பட்டுள்ளன."),
+    "a_translating": ("Explaining your letters in {lang}…", "正在用{lang}解释您的信件…", "Menerangkan surat anda dalam {lang}…", "உங்கள் கடிதங்களை {lang}-இல் விளக்குகிறது…"),
     "a_lang_changed": ("This letter was explained in {lang}.", "这封信是用{lang}解释的。", "Surat ini diterangkan dalam {lang}.", "இந்தக் கடிதம் {lang}-இல் விளக்கப்பட்டது."),
     "a_reexplain": ("Explain again in {lang}", "用{lang}重新解释", "Terangkan semula dalam {lang}", "{lang}-இல் மீண்டும் விளக்கு"),
     "a_delete": ("Delete this letter", "删除这封信", "Padam surat ini", "இந்தக் கடிதத்தை நீக்கு"),
@@ -479,7 +480,7 @@ S = {
 }
 
 
-def tr(key: str, lang: str, **kw) -> str:
+def tr(key: str, lang: str, /, **kw) -> str:   # "/": a {lang} placeholder can't clash with this argument
     row = S.get(key)
     if row is None:
         return key

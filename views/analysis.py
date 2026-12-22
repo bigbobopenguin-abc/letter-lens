@@ -17,22 +17,17 @@ ui.demo_banner(r)
 
 # ---- language changed since this was explained? (samples and earlier versions switch by themselves)
 if r["lang"] != ui.lang():
-    tried = f"relang_{L['id']}_{ui.lang()}"
     with ui.card("relang"):
         st.markdown(t("a_lang_changed", lang=ui.LANG_LABELS[r["lang"]]))
         if r["source"] != "sample" and ui.ai_ready():
-            again = st.button(t("a_reexplain", lang=ui.LANG_LABELS[ui.lang()]), type="primary")
-            if again or not st.session_state.get(tried):
-                st.session_state[tried] = True   # try once by itself; after that only on a tap
-                with st.spinner(t("st2")):
-                    try:
-                        # The stored text is already hidden; the privacy check runs again inside analyse().
-                        new = analysis.analyse(r["pages"], ui.lang(), r.get("reviewed_safe", []))
-                        new["privacy"] = r.get("privacy")
-                        storage.swap_result(ui.space(), L["id"], ui.with_versions(new, r))
+            if st.button(t("a_reexplain", lang=ui.LANG_LABELS[ui.lang()]), type="primary"):
+                st.session_state.pop(f"relang_{L['id']}_{ui.lang()}", None)   # a tap always tries again
+            try:
+                with st.spinner(t("a_translating", lang=ui.LANG_LABELS[ui.lang()])):
+                    if ui.explain_again(L):
                         st.rerun()
-                    except Exception as err:  # message is safe: no letter text in it
-                        st.error(str(err) if isinstance(err, analysis.AnalysisError) else t("pv_hold"))
+            except Exception as err:  # message is safe: no letter text in it
+                st.error(str(err) if isinstance(err, analysis.AnalysisError) else t("pv_hold"))
 
 # ---- header
 sender_ok = evidence.is_backed(r["sender"]["evidence"])
