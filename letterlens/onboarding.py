@@ -72,7 +72,7 @@ def show() -> None:
             st.markdown(f'<div class="ll-big">{e(t("ob_size_t"))}</div>', unsafe_allow_html=True)
             _choices({k: f'{"A" * (i + 1)}  {t("size_" + k)}' for i, k in enumerate(["normal", "large", "xl"])},
                      "size", s["size"], "ob_size")
-            st.markdown(f'<div class="ll-quote" style="margin-top:8px">{e(t("ob_size_preview"))}</div>',
+            st.markdown(f'<div class="ll-quote" style="margin-top:8px;font-size:var(--body);line-height:1.5">{e(t("ob_size_preview"))}</div>',
                         unsafe_allow_html=True)
             _nav(0, 2)
 

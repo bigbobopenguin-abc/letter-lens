@@ -91,7 +91,7 @@ html,body,.stApp{font-size:16px}
 .stApp .ll-muted{color:var(--muted)}
 .stApp .ll-chip{font-size:calc(var(--body)*.78);padding:4px 12px;max-width:100%}
 .stApp .ll-chip.ok{background:var(--green-soft);color:var(--green);border-color:var(--accent-line)}
-.stApp .ll-quote{border-left:4px solid var(--green);background:#EFF7F5;border-radius:0 14px 14px 0;color:#25362D;line-height:1.55}
+.stApp .ll-quote{font-size:calc(var(--body)*.9);border-left:4px solid var(--green);background:#EFF7F5;border-radius:0 14px 14px 0;color:#25362D;line-height:1.55}
 .stApp .ll-doc{background:#fff;border-color:var(--line);line-height:1.7;box-shadow:none}
 .stApp .ll-demo{font-size:calc(var(--body)*.82);background:#FFF5DB;border:1px solid #EBCF8F;color:#5E4513;border-radius:14px;padding:9px 14px;margin:0 0 12px}
 .stApp .ll-bar{background:#F1E4D6}.stApp .ll-bar>span{background:var(--sun)}

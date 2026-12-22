@@ -428,9 +428,14 @@ export default function({ parentElement, data, setTriggerValue }) {
   const idle = () => { pause.style.display = stop.style.display = 'none'; label(); };
   label(); pause.textContent = '⏸ ' + words.pause; stop.textContent = '⏹ ' + words.stop;
 
-  function voices() { return new Promise(done => { if (!synth) return done([]); const now = synth.getVoices();
-    if (now.length) return done(now); synth.onvoiceschanged = () => done(synth.getVoices());
-    setTimeout(() => done(synth.getVoices()), 1500); }); }
+  // iPhones only speak if speak() runs straight inside the tap, with no waiting first.
+  // So load the voice list now, when the button appears, and keep it ready for the tap.
+  st.voices = st.voices || [];
+  const loadVoices = () => { if (synth) { const v = synth.getVoices(); if (v.length) st.voices = v; } return st.voices; };
+  if (synth) { loadVoices(); synth.addEventListener && synth.addEventListener('voiceschanged', loadVoices); }
+  function voices() { return new Promise(done => { if (!synth) return done([]); const now = loadVoices();
+    if (now.length) return done(now); synth.onvoiceschanged = () => done(loadVoices());
+    setTimeout(() => done(loadVoices()), 1500); }); }
   // Pick the most natural-sounding voice for the language, not just the first one the phone lists.
   // Natural / neural / premium / enhanced voices first; joke voices (Zarvox, Bells...) and eSpeak never.
   const SILLY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|grandma|grandpa|rocko|shelley|sandy|flo\b|eddy|reed|espeak/i;
@@ -474,20 +479,26 @@ export default function({ parentElement, data, setTriggerValue }) {
   if (audio && st.waiting) { st.waiting = false; playOnline(); }
   if (failed && st.waiting) { st.waiting = false; msg.textContent = words.novoice; }
 
+  function speak(voice) {
+    msg.textContent = ''; const parts = pieces(text);
+    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.voice = voice; u.lang = voice.lang; u.rate = rate;
+      if (i === parts.length - 1) u.onend = idle; synth.speak(u); });
+    pause.style.display = stop.style.display = 'inline-block';
+  }
+
   play.onclick = async () => {
     if (st.player && st.player.paused && st.player.currentTime > 0 && !st.player.ended) { st.player.play(); label(); return; }
     if (synth && synth.paused) { synth.resume(); label(); return; }
-    if (synth) synth.cancel();
+    if (synth && (synth.speaking || synth.pending)) synth.cancel();
+    const ready = loadVoices().length ? pick(st.voices) : null;
+    if (ready) return speak(ready);          // no waiting: works on iPhone
     const voice = pick(await voices());
     if (!voice) {
       if (audio) return playOnline();
       if (online) { st.waiting = true; msg.textContent = words.fetching; setTriggerValue('need_audio', Date.now()); return; }
       msg.textContent = words.novoice; return;
     }
-    msg.textContent = ''; const parts = pieces(text);
-    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.voice = voice; u.lang = voice.lang; u.rate = rate;
-      if (i === parts.length - 1) u.onend = idle; synth.speak(u); });
-    pause.style.display = stop.style.display = 'inline-block';
+    speak(voice);
   };
   pause.onclick = () => { if (st.player && !st.player.paused) st.player.pause(); else if (synth) synth.pause();
     play.textContent = '▶ ' + words.resume; };
