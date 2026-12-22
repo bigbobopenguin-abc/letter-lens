@@ -154,16 +154,18 @@ html,body,.stApp{font-size:16px}
 .stApp .st-key-nav_bar a[disabled] :is(p,span){color:#9A9087!important}
 /* phones: the six places sit in a tab bar at the bottom, like an app */
 @media(max-width:780px){
-  .stApp .st-key-nav_bar{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;gap:0;grid-template-columns:repeat(6,minmax(0,1fr));
-    background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #6b4a2a0f}
+  /* floats above the bottom strip, where Streamlit Cloud puts its own badges (Manage app, creator photo) */
+  .stApp .st-key-nav_bar{position:fixed;left:10px;right:10px;width:auto!important;max-width:none!important;box-sizing:border-box;bottom:calc(66px + env(safe-area-inset-bottom));z-index:1000;margin:0;gap:0;grid-template-columns:repeat(6,minmax(0,1fr));
+    background:#fff;border:1.5px solid var(--line2);border-radius:24px;padding:6px 4px;box-shadow:0 8px 28px #6b4a2a2e}
   .stApp .st-key-nav_bar [data-testid=stPageLink] a{min-height:58px;padding:4px 1px;border:0!important;background:transparent!important;border-radius:14px;gap:2px}
   .stApp .st-key-nav_bar [data-testid=stPageLink] p{font-size:10.5px!important;line-height:1.15;letter-spacing:-.01em}
   .stApp .st-key-nav_bar .st-key-nav_current a :is(p,span){color:var(--accent)!important}
   .stApp .st-key-nav_bar .st-key-dest_upload a :is(p){color:var(--accent)!important}
   .stApp .st-key-nav_bar .st-key-dest_upload [data-testid=stIconMaterial]{background:var(--accent);color:#fff!important;border-radius:99px;padding:7px;font-size:22px!important}
   .stApp .st-key-nav_bar .st-key-nav_current [data-testid=stIconMaterial]{color:var(--accent)!important}
-  .stApp .st-key-nav_bar a[disabled]{opacity:.45}
-  .stMainBlockContainer,.stApp .block-container{padding-bottom:110px!important}
+  .stApp .st-key-nav_bar a[disabled]{opacity:.55}
+  .stApp .st-key-nav_bar [data-testid=stPageLink] a:not([disabled]) :is(p,span){color:var(--ink)}
+  .stMainBlockContainer,.stApp .block-container{padding-bottom:180px!important}
 }
 
 /* ---------- Bloub page header */
