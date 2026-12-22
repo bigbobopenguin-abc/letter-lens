@@ -13,7 +13,7 @@ from . import pii
 from .analysis import finalise
 from .sample_letters import text
 
-SAMPLE_LANGS = {"payment": ["en", "zh", "ms", "ta"], "scam": ["en", "zh"], "appointment": ["en", "zh"]}
+SAMPLE_LANGS = {name: ["en", "zh", "ms", "ta"] for name in ("payment", "scam", "appointment")}
 
 
 def masked_pages(name: str) -> list[dict]:
@@ -187,6 +187,36 @@ SCAM = {
         w_otp="真正的机构不会问您的 Singpass 密码或 OTP。",
         w_link="税务机构的网站应以 .gov.sg 结尾，但这个是 .xyz。",
     ),
+    "ms": dict(
+        title="“Notis terakhir” cukai yang mencurigakan",
+        about="Surat ini kata anda berhutang penalti cukai $2,480.00 dan mengugut akan menangkap anda dalam 24 jam.",
+        why="Ia mendakwa sistem mereka menjumpai penalti yang belum dibayar atas nama anda.",
+        meaning="Surat ini ada banyak tanda penipuan. Agensi kerajaan tidak meminta kad hadiah, OTP atau kata laluan.",
+        if_no="Ia mengugut waran tangkap. Ugutan seperti ini sangat biasa dalam penipuan.",
+        d_amount="Jumlah yang diminta",
+        a1="Jangan bayar, dan jangan buka pautan", a1e="Jangan pindahkan wang atau beli kad hadiah.",
+        a2="Jangan beri kata laluan Singpass atau OTP", a2e="Pegawai sebenar tidak akan memintanya.",
+        a3="Semak dengan ScamShield (1799) atau keluarga", a3e="Telefon Talian Bantuan ScamShield di 1799, atau tunjukkan surat ini kepada keluarga.",
+        advice="Jangan bayar, klik pautan atau beri apa-apa butiran. Telefon Talian Bantuan ScamShield di 1799 atau tanya keluarga.",
+        w_gift="Agensi kerajaan tidak pernah meminta bayaran dengan kad hadiah.",
+        w_otp="Agensi sebenar tidak meminta kata laluan Singpass atau OTP anda.",
+        w_link="Laman web agensi cukai berakhir dengan .gov.sg, tetapi yang ini berakhir dengan .xyz.",
+    ),
+    "ta": dict(
+        title="சந்தேகமான வரி “இறுதி அறிவிப்பு”",
+        about="நீங்கள் $2,480.00 வரி அபராதம் செலுத்த வேண்டும் என்றும், 24 மணி நேரத்தில் கைது செய்யப்படுவீர்கள் என்றும் இந்தக் கடிதம் மிரட்டுகிறது.",
+        why="உங்கள் பெயரில் செலுத்தப்படாத அபராதம் இருப்பதாக அவர்களின் அமைப்பு கண்டுபிடித்தது என்று அது கூறுகிறது.",
+        meaning="இந்தக் கடிதத்தில் மோசடியின் பல அறிகுறிகள் உள்ளன. அரசாங்க அமைப்புகள் பரிசு அட்டைகள், OTP அல்லது கடவுச்சொல்லைக் கேட்பதில்லை.",
+        if_no="கைது ஆணை பற்றி மிரட்டுகிறது. இப்படிப்பட்ட மிரட்டல் மோசடிகளில் மிகவும் பொதுவானது.",
+        d_amount="கேட்கப்படும் தொகை",
+        a1="பணம் செலுத்த வேண்டாம், இணைப்பைத் திறக்க வேண்டாம்", a1e="பணம் அனுப்பவோ பரிசு அட்டைகள் வாங்கவோ வேண்டாம்.",
+        a2="Singpass கடவுச்சொல் அல்லது OTP-ஐ ஒருபோதும் கொடுக்க வேண்டாம்", a2e="உண்மையான அதிகாரி ஒருபோதும் அவற்றைக் கேட்க மாட்டார்.",
+        a3="ScamShield (1799) அல்லது குடும்பத்தினரிடம் சரிபார்க்கவும்", a3e="ScamShield உதவி எண் 1799-ஐ அழைக்கவும், அல்லது இந்தக் கடிதத்தைக் குடும்பத்தினரிடம் காட்டவும்.",
+        advice="பணம் செலுத்தவோ, இணைப்பைத் தொடவோ, எந்த விவரத்தையும் கொடுக்கவோ வேண்டாம். ScamShield உதவி எண் 1799-ஐ அழைக்கவும் அல்லது குடும்பத்தினரிடம் கேளுங்கள்.",
+        w_gift="அரசாங்க அமைப்புகள் ஒருபோதும் பரிசு அட்டைகள் மூலம் பணம் கேட்பதில்லை.",
+        w_otp="உண்மையான அமைப்பு உங்கள் Singpass கடவுச்சொல் அல்லது OTP-ஐக் கேட்பதில்லை.",
+        w_link="வரி அமைப்பின் இணையதளம் .gov.sg என்று முடியும், ஆனால் இது .xyz என்று முடிகிறது.",
+    ),
 }
 
 
@@ -249,6 +279,32 @@ APPOINTMENT = {
         a3="2027 年 1 月 8 日上午 9:30 去看诊", a3e="Sample Polyclinic，2 楼 5 号房。",
         a4="去不了？打 6234 5678", a4e="至少提前 3 个工作日打电话改期。",
         advice="这看起来是正常的预约信。",
+    ),
+    "ms": dict(
+        title="Temujanji poliklinik: ujian darah",
+        about="Anda ada temujanji di poliklinik untuk ujian darah dan berjumpa doktor.",
+        why="Poliklinik telah menetapkan temujanji ini untuk anda.",
+        meaning="Pergi pada 8 Januari 2027 jam 9.30 pagi ke Tingkat 2, Bilik 5.",
+        if_no="Surat tidak menyebut apa yang berlaku jika anda terlepas temujanji.",
+        d_when="Tarikh dan masa", d_where="Tempat",
+        a1="Jangan makan atau minum 10 jam sebelumnya", a1e="Air kosong boleh. Ini untuk ujian darah.",
+        a2="Bawa surat ini, NRIC dan ubat-ubatan anda", a2e="Bawa ubat yang anda ambil sekarang.",
+        a3="Pergi ke temujanji pada 8 Januari 2027, 9.30 pagi", a3e="Sample Polyclinic, Tingkat 2, Bilik 5.",
+        a4="Tidak dapat pergi? Telefon 6234 5678", a4e="Telefon sekurang-kurangnya 3 hari bekerja lebih awal untuk menukar tarikh.",
+        advice="Ini nampak seperti surat temujanji biasa.",
+    ),
+    "ta": dict(
+        title="பலதுறை மருந்தக சந்திப்பு: இரத்தப் பரிசோதனை",
+        about="இரத்தப் பரிசோதனைக்கும் மருத்துவரைப் பார்க்கவும் பலதுறை மருந்தகத்தில் உங்களுக்கு ஒரு சந்திப்பு உள்ளது.",
+        why="பலதுறை மருந்தகம் இந்தச் சந்திப்பை உங்களுக்காக ஏற்பாடு செய்துள்ளது.",
+        meaning="8 ஜனவரி 2027 காலை 9.30 மணிக்கு நிலை 2, அறை 5-க்குச் செல்லுங்கள்.",
+        if_no="சந்திப்பைத் தவறவிட்டால் என்ன நடக்கும் என்று கடிதம் சொல்லவில்லை.",
+        d_when="தேதி மற்றும் நேரம்", d_where="இடம்",
+        a1="10 மணி நேரத்திற்கு முன்பிருந்து உணவு, பானம் வேண்டாம்", a1e="வெறும் தண்ணீர் குடிக்கலாம். இது இரத்தப் பரிசோதனைக்காக.",
+        a2="கடிதம், அடையாள அட்டை, உங்கள் மருந்துகளைக் கொண்டு வாருங்கள்", a2e="இப்போது நீங்கள் சாப்பிடும் மருந்துகளைக் கொண்டு வாருங்கள்.",
+        a3="8 ஜனவரி 2027, காலை 9.30-க்குச் சந்திப்புக்குச் செல்லுங்கள்", a3e="Sample Polyclinic, நிலை 2, அறை 5.",
+        a4="போக முடியவில்லையா? 6234 5678-ஐ அழைக்கவும்", a4e="தேதியை மாற்ற குறைந்தது 3 வேலை நாட்களுக்கு முன் அழைக்கவும்.",
+        advice="இது சாதாரண சந்திப்புக் கடிதம் போலத் தெரிகிறது.",
     ),
 }
 

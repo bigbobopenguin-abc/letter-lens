@@ -47,18 +47,24 @@ with ui.card(f"scam_{scam['level']}", "🛡️ " + t("scam_title")):
     if scam["level"] == "low":
         st.markdown(t("scam_low_note"))
     else:
-        st.markdown(f"**{t('scam_next')}:** {t('scam_high_advice') if scam['level'] == 'high' else t('scam_caution_advice')}")
-        if scam["advice"]:
-            st.markdown(md(scam["advice"]))
+        # The letter-specific advice if there is one, otherwise the general advice (never both: they repeat).
+        generic = t("scam_high_advice") if scam["level"] == "high" else t("scam_caution_advice")
+        st.markdown(f"**{t('scam_next')}:** {md(scam['advice']) if scam['advice'] else generic}")
     if scam["indicators"]:
-        with st.expander(t("scam_trigger", n=len(scam["indicators"])), expanded=scam["level"] == "high"):
-            for ind in scam["indicators"]:
-                st.markdown(f"**⚠️ {t('ind_' + ind['type'])}**")
-                if ind.get("quote"):
-                    st.markdown(f'<div class="ll-quote">“{ui.placeholders_html(ind["quote"])}”'
-                                f'<small>{e(t("proof_page", n=ind["page"]))}</small></div>', unsafe_allow_html=True)
-                why = ind.get("why") or t("whyr_" + ind["type"])
-                st.markdown(f"{t('scam_why')}: {md(why)}")
+        # One heading per kind of warning sign, with all its quotes underneath (not the same heading 3 times).
+        groups = {}
+        for ind in scam["indicators"]:
+            groups.setdefault(ind["type"], []).append(ind)
+        with st.expander(t("scam_trigger", n=len(groups)), expanded=scam["level"] == "high"):
+            for kind, items in groups.items():
+                st.markdown(f"**⚠️ {t('ind_' + kind)}**")
+                for ind in items:
+                    if ind.get("quote"):
+                        st.markdown(f'<div class="ll-quote">“{ui.placeholders_html(ind["quote"])}”'
+                                    f'<small>{e(t("proof_page", n=ind["page"]))}</small></div>', unsafe_allow_html=True)
+                whys = list(dict.fromkeys(ind.get("why") or t("whyr_" + kind) for ind in items))
+                for why in whys:
+                    st.markdown(f"{t('scam_why')}: {md(why)}")
 
 # ---- the five questions
 ui.section(t("a_explain"))
