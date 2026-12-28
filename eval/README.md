@@ -1,6 +1,6 @@
 # Testing Letter Lens on 24 realistic letters
 
-- `MEASURES.md`: what counts as success, written before testing (27 Dec 2026).
+- `MEASURES.md`: what counts as success, written before testing (22 Dec 2026).
 - `letters.py`: 24 made-up letters (16 real, 8 scams) with fake personal details planted on purpose, and the right answers written down.
 - `run.py`: runs every letter through the same code the app uses and scores it.
 - `results.md` / `results.csv`: the latest results.
@@ -15,7 +15,7 @@ Full test with the AI (needs your own key; run it on your own computer, never pa
 
     python -m eval.run --ai
 
-## What the first run found (27 Dec 2026), and what we fixed
+## What the first run found (22 Dec 2026), and what we fixed
 
 | Problem found | Why it happened | Fix |
 |---|---|---|
