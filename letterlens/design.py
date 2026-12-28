@@ -1,4 +1,4 @@
-"""Shared page layout and the Bloub envelope mascot."""
+"""Shared page layout and the Zippy envelope mascot."""
 import base64
 import functools
 from pathlib import Path
@@ -8,7 +8,7 @@ import streamlit as st
 from . import ui
 
 
-# Bloub as a letter: an orange envelope with two eyes. It starts closed, the flap
+# Zippy as a letter: an orange envelope with two eyes. It starts closed, the flap
 # swings open and the page slides up a little. Drawn in SVG (sharp, tiny, no video),
 # animated in style.css. Layers, back to front: open flap, back, page, pocket, closed flap.
 # "Opening" = the closed flap folds down to nothing, then the open flap unfolds upward.
@@ -46,7 +46,7 @@ def bot(state="hello"):
     """The mascot. state: hello / focus / bounce / notice / think / orbit / still."""
     if st.session_state.get("reduced", False):
         state = "still"
-    return f'<span class="bloub bloub-{state}"><img alt="" src="{_envelope_uri(state)}"></span>'
+    return f'<span class="zippy zippy-{state}"><img alt="" src="{_envelope_uri(state)}"></span>'
 
 
 def heading(title, subtitle="", state="hello"):

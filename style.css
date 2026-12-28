@@ -1,6 +1,6 @@
 /* Letter Lens, look B "Warm & friendly". Loaded after ui.CSS, so it wins.
    Peach page, white cards, deep teal for every action, Lexend for easy reading.
-   Bloub (orange) and the red stamp logo are the only other colours. */
+   Zippy (orange) and the red stamp logo are the only other colours. */
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&display=swap');
 
 :root{
@@ -195,21 +195,21 @@ html,body,.stApp{font-size:16px}
   .stMainBlockContainer,.stApp .block-container{padding-bottom:180px!important}
 }
 
-/* ---------- Bloub page header */
+/* ---------- Zippy page header */
 .page-intro{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:132px;padding:16px 14px 16px 24px;background:var(--peach);border-radius:28px}
 .page-intro>div{min-width:0}
 .stApp .page-intro h2{font:700 clamp(28px,calc(var(--body)*1.9),50px)/1.15 var(--font)!important;color:var(--ink)!important;margin:0}
 .stApp .page-intro p{font-size:var(--body);line-height:1.45;color:var(--muted);margin:8px 0 0}
-.bloub{display:block;position:relative;flex:none;width:128px;aspect-ratio:1;pointer-events:none}
-.bloub img{display:block;width:100%;height:100%;object-fit:contain}
-.thinking{display:flex;justify-content:center}.thinking .bloub{width:94px}
+.zippy{display:block;position:relative;flex:none;width:128px;aspect-ratio:1;pointer-events:none}
+.zippy img{display:block;width:100%;height:100%;object-fit:contain}
+.thinking{display:flex;justify-content:center}.thinking .zippy{width:94px}
 .stApp .st-key-screen{background:transparent;padding:0;border:0;box-shadow:none;gap:12px}
 .stApp .st-key-demo{width:100%;display:flex;justify-content:center}.stApp .st-key-demo .stButton{width:100%}
 .stApp .privacy{font-size:calc(var(--body)*.88);line-height:1.5;color:var(--muted);text-align:center;max-width:480px;margin:4px auto}
 @media(max-width:640px){
   .stMainBlockContainer,.stApp .block-container{padding:14px 14px 40px}
   .page-intro{min-height:100px;gap:6px;padding:14px 10px 14px 18px;border-radius:24px}
-  .page-intro .bloub{width:clamp(80px,25vw,120px)}
+  .page-intro .zippy{width:clamp(80px,25vw,120px)}
   .stApp .page-intro h2{font-size:calc(var(--body)*1.4)!important}
   .stApp .brand{font-size:calc(var(--body)*1.2)!important;gap:8px}
   .brand:before{width:34px;height:40px;background-size:22px}
@@ -226,7 +226,7 @@ html,body,.stApp{font-size:16px}
 .sheet i:after{content:"";position:absolute;right:-1.5cqw;bottom:-1.7cqw;width:2.5cqw;height:3cqw;background:#f36936;clip-path:polygon(0 0,100% 75%,48% 72%,14% 100%)}
 .sheet i:nth-of-type(2){animation-delay:-8s}.sheet i:nth-of-type(3){animation-delay:-4s}
 .sheet label{position:absolute;width:24%;height:24%;border-radius:50%;left:0;top:0;transform:translate(-50%,-50%);animation:scan 12s ease-in-out infinite;display:grid;place-items:center;cursor:pointer}
-.sheet .buddy .bloub{width:100%;height:100%}
+.sheet .buddy .zippy{width:100%;height:100%}
 .sheet .buddy img{filter:drop-shadow(0 1cqw 1.6cqw #70320c44)}
 .reading-status{font-size:calc(var(--body)*1.15);font-weight:700;line-height:1.4;margin-top:18px}
 #freeze-lens{position:absolute;opacity:0;width:1px;height:1px}
@@ -235,7 +235,7 @@ html,body,.stApp{font-size:16px}
 #freeze-lens:checked~.motion span+span{display:block}
 #freeze-lens:focus-visible~.motion{outline:3px solid #1E6E6A}
 #freeze-lens:checked~.sheet *{animation-play-state:paused}
-#freeze-lens:checked~.sheet .buddy .bloub{visibility:hidden}
+#freeze-lens:checked~.sheet .buddy .zippy{visibility:hidden}
 #freeze-lens:checked~.sheet .play{position:absolute;inset:14%;background:#eb7b40;border-radius:50%;box-shadow:0 5px 12px #44211838}
 #freeze-lens:checked~.sheet .play:before{content:"";position:absolute;inset:29% 26% 29% 36%;background:white;clip-path:polygon(0 0,100% 50%,0 100%)}
 @keyframes mark{0%,100%{transform:scaleX(.04);opacity:0}20%,55%{transform:scaleX(1);opacity:.8}85%{transform:scaleX(1);opacity:.18}}
