@@ -1,4 +1,4 @@
-# Letter Lens test results (2026-12-22)
+# Letter Lens test results (2026-12-28)
 
 24 made-up letters (16 real, 8 scams); targets are in MEASURES.md, set before testing.
 
